@@ -65,5 +65,5 @@ ros2 run robocon_bot keyboard_teleop
 | `O` | Open / release forks |
 | `Esc` / `Ctrl+C` | Stop driving and quit |
 
-Rohan is here !
+Rohan is here, Hello Robocon !
 Om is here !
