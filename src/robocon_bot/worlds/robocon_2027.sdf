@@ -1,0 +1,2471 @@
+<?xml version="1.0" ?>
+<!--
+  ABU Robocon 2027 ("The Pursuit of Mustika Nusantara") 1:1 Scale Arena
+  Generated from ABU Robocon 2027 Official Rulebook V1.1
+-->
+<sdf version="1.8">
+  <world name="robocon_2027_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <scene>
+      <ambient>0.60 0.60 0.60 1</ambient>
+      <background>0.78 0.85 0.92 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 12 0 0 0</pose>
+      <diffuse>0.90 0.90 0.90 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.35 0.25 -0.90</direction>
+    </light>
+
+    <model name="robocon_2027_field">
+      <static>true</static>
+      <link name="field_link">
+        
+        <collision name="ground_red_col">
+          <pose>-2.75000 0.00000 -0.02000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>5.50000 11.00000 0.04000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_red_vis">
+          <pose>-2.75000 0.00000 -0.02000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>5.50000 11.00000 0.04000</size></box></geometry>
+          <material><ambient>0.9412 0.8235 0.8235 1</ambient><diffuse>0.9412 0.8235 0.8235 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="ground_blue_col">
+          <pose>2.75000 0.00000 -0.02000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>5.50000 11.00000 0.04000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_blue_vis">
+          <pose>2.75000 0.00000 -0.02000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>5.50000 11.00000 0.04000</size></box></geometry>
+          <material><ambient>0.6667 0.8235 0.9020 1</ambient><diffuse>0.6667 0.8235 0.9020 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="boundary_north_col">
+          <pose>0.00000 5.52500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>11.10000 0.05000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="boundary_north_vis">
+          <pose>0.00000 5.52500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>11.10000 0.05000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="boundary_south_col">
+          <pose>0.00000 -5.52500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>11.10000 0.05000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="boundary_south_vis">
+          <pose>0.00000 -5.52500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>11.10000 0.05000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="boundary_west_col">
+          <pose>-5.52500 0.00000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 11.00000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="boundary_west_vis">
+          <pose>-5.52500 0.00000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 11.00000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="boundary_east_col">
+          <pose>5.52500 0.00000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 11.00000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="boundary_east_vis">
+          <pose>5.52500 0.00000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 11.00000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="start_red_1_vis">
+          <pose>-5.15000 -5.15000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="start_red_2_vis">
+          <pose>-4.35000 -5.15000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="start_blue_1_vis">
+          <pose>5.15000 -5.15000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="start_blue_2_vis">
+          <pose>4.35000 -5.15000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="storage_red_vis">
+          <pose>-4.50000 5.00000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>2.00000 1.00000 0.00200</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="storage_blue_vis">
+          <pose>4.50000 5.00000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>2.00000 1.00000 0.00200</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ground_shared_border_vis">
+          <pose>0.00000 -4.30000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.20000 1.20000 0.00200</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_0_0_vis">
+          <pose>-0.40000 -3.90000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_0_1_vis">
+          <pose>-0.20000 -3.90000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_0_2_vis">
+          <pose>0.00000 -3.90000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_0_3_vis">
+          <pose>0.20000 -3.90000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_0_4_vis">
+          <pose>0.40000 -3.90000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_1_0_vis">
+          <pose>-0.40000 -4.10000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_1_1_vis">
+          <pose>-0.20000 -4.10000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_1_2_vis">
+          <pose>0.00000 -4.10000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_1_3_vis">
+          <pose>0.20000 -4.10000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_1_4_vis">
+          <pose>0.40000 -4.10000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_2_0_vis">
+          <pose>-0.40000 -4.30000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_2_1_vis">
+          <pose>-0.20000 -4.30000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_2_2_vis">
+          <pose>0.00000 -4.30000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_2_3_vis">
+          <pose>0.20000 -4.30000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_2_4_vis">
+          <pose>0.40000 -4.30000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_3_0_vis">
+          <pose>-0.40000 -4.50000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_3_1_vis">
+          <pose>-0.20000 -4.50000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_3_2_vis">
+          <pose>0.00000 -4.50000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_3_3_vis">
+          <pose>0.20000 -4.50000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_3_4_vis">
+          <pose>0.40000 -4.50000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_4_0_vis">
+          <pose>-0.40000 -4.70000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_4_1_vis">
+          <pose>-0.20000 -4.70000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_4_2_vis">
+          <pose>0.00000 -4.70000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_4_3_vis">
+          <pose>0.20000 -4.70000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.6863 0.6863 0.6667 1</ambient><diffuse>0.6863 0.6863 0.6667 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="gsa_cell_4_4_vis">
+          <pose>0.40000 -4.70000 0.00200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.19500 0.19500 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="mustika_shared_pad_vis">
+          <pose>0.00000 4.25000 0.00100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 1.00000 0.00200</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="ground_divider_0_col">
+          <pose>0.00000 -5.20000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.60000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_divider_0_vis">
+          <pose>0.00000 -5.20000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.60000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="ground_divider_1_col">
+          <pose>0.00000 -3.35000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.70000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_divider_1_vis">
+          <pose>0.00000 -3.35000 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.70000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="ground_divider_2_col">
+          <pose>0.00000 3.37500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.75000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_divider_2_vis">
+          <pose>0.00000 3.37500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.75000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="ground_divider_3_col">
+          <pose>0.00000 5.12500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.75000 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ground_divider_3_vis">
+          <pose>0.00000 5.12500 0.05000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.05000 0.75000 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_red_col">
+          <pose>-1.50000 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 6.00000 0.60000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_red_vis">
+          <pose>-1.50000 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 6.00000 0.60000</size></box></geometry>
+          <material><ambient>0.9216 0.7059 0.6275 1</ambient><diffuse>0.9216 0.7059 0.6275 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_blue_col">
+          <pose>1.50000 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 6.00000 0.60000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_blue_vis">
+          <pose>1.50000 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 6.00000 0.60000</size></box></geometry>
+          <material><ambient>0.5882 0.8431 0.8627 1</ambient><diffuse>0.5882 0.8431 0.8627 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_wall_front_vis">
+          <pose>0.00000 -3.00200 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.00400 0.60000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_wall_back_vis">
+          <pose>0.00000 3.00200 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.00400 0.60000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_wall_left_vis">
+          <pose>-3.00200 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.00400 6.00000 0.60000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_wall_right_vis">
+          <pose>3.00200 0.00000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.00400 6.00000 0.60000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_shared_front_vis">
+          <pose>0.00000 -2.62500 0.60100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.75000 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_shared_back_vis">
+          <pose>0.00000 2.62500 0.60100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.75000 0.00200</size></box></geometry>
+          <material><ambient>0.9608 0.9412 0.7843 1</ambient><diffuse>0.9608 0.9412 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_retry_red_vis">
+          <pose>-1.95000 2.65000 0.60100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="l1_retry_blue_vis">
+          <pose>1.95000 2.65000 0.60100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.70000 0.70000 0.00200</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_red_front_vis">
+          <pose>-2.75000 -2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_red_back_vis">
+          <pose>-2.75000 2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_blue_front_vis">
+          <pose>2.75000 -2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_blue_back_vis">
+          <pose>2.75000 2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_shared_front_vis">
+          <pose>0.00000 -2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l1_shared_back_vis">
+          <pose>0.00000 2.75000 0.60200 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_front_col">
+          <pose>0.00000 -2.98000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.04000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_front_vis">
+          <pose>0.00000 -2.98000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.04000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_back_col">
+          <pose>0.00000 2.98000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.04000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_back_vis">
+          <pose>0.00000 2.98000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>6.00000 0.04000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_left_front_col">
+          <pose>-2.98000 -2.40000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 1.20000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_left_front_vis">
+          <pose>-2.98000 -2.40000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 1.20000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_left_back_col">
+          <pose>-2.98000 1.10000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 3.80000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_left_back_vis">
+          <pose>-2.98000 1.10000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 3.80000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_right_front_col">
+          <pose>2.98000 -2.40000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 1.20000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_right_front_vis">
+          <pose>2.98000 -2.40000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 1.20000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_barrier_right_back_col">
+          <pose>2.98000 1.10000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 3.80000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_barrier_right_back_vis">
+          <pose>2.98000 1.10000 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 3.80000 0.08000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_divider_0_col">
+          <pose>0.00000 -1.87500 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 0.75000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_divider_0_vis">
+          <pose>0.00000 -1.87500 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 0.75000 0.08000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l1_divider_1_col">
+          <pose>0.00000 1.87500 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 0.75000 0.08000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l1_divider_1_vis">
+          <pose>0.00000 1.87500 0.64000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04000 0.75000 0.08000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="transfer_red_col">
+          <pose>-3.50000 -1.30000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 1.00000 0.60000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="transfer_red_vis">
+          <pose>-3.50000 -1.30000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 1.00000 0.60000</size></box></geometry>
+          <material><ambient>0.9608 0.6667 0.2353 1</ambient><diffuse>0.9608 0.6667 0.2353 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="transfer_blue_col">
+          <pose>3.50000 -1.30000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 1.00000 0.60000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="transfer_blue_vis">
+          <pose>3.50000 -1.30000 0.30000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 1.00000 0.60000</size></box></geometry>
+          <material><ambient>0.2353 0.6667 0.9608 1</ambient><diffuse>0.2353 0.6667 0.9608 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_red_1_col">
+          <pose>-3.50000 -2.55000 0.07500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.15000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_red_1_vis">
+          <pose>-3.50000 -2.55000 0.07500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.15000</size></box></geometry>
+          <material><ambient>0.9216 0.7059 0.6275 1</ambient><diffuse>0.9216 0.7059 0.6275 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_red_2_col">
+          <pose>-3.50000 -2.25000 0.15000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.30000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_red_2_vis">
+          <pose>-3.50000 -2.25000 0.15000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.30000</size></box></geometry>
+          <material><ambient>0.9216 0.7059 0.6275 1</ambient><diffuse>0.9216 0.7059 0.6275 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_red_3_col">
+          <pose>-3.50000 -1.95000 0.22500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.45000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_red_3_vis">
+          <pose>-3.50000 -1.95000 0.22500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.45000</size></box></geometry>
+          <material><ambient>0.9216 0.7059 0.6275 1</ambient><diffuse>0.9216 0.7059 0.6275 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_blue_1_col">
+          <pose>3.50000 -2.55000 0.07500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.15000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_blue_1_vis">
+          <pose>3.50000 -2.55000 0.07500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.15000</size></box></geometry>
+          <material><ambient>0.5882 0.8431 0.8627 1</ambient><diffuse>0.5882 0.8431 0.8627 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_blue_2_col">
+          <pose>3.50000 -2.25000 0.15000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.30000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_blue_2_vis">
+          <pose>3.50000 -2.25000 0.15000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.30000</size></box></geometry>
+          <material><ambient>0.5882 0.8431 0.8627 1</ambient><diffuse>0.5882 0.8431 0.8627 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="stairs_blue_3_col">
+          <pose>3.50000 -1.95000 0.22500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.45000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="stairs_blue_3_vis">
+          <pose>3.50000 -1.95000 0.22500 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 0.30000 0.45000</size></box></geometry>
+          <material><ambient>0.5882 0.8431 0.8627 1</ambient><diffuse>0.5882 0.8431 0.8627 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="l2_platform_col">
+          <pose>0.00000 0.00000 0.75000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 3.00000 0.30000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="l2_platform_vis">
+          <pose>0.00000 0.00000 0.75000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>3.00000 3.00000 0.30000</size></box></geometry>
+          <material><ambient>0.7451 0.7451 0.7255 1</ambient><diffuse>0.7451 0.7451 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l2_nw_vis">
+          <pose>-1.25000 1.25000 0.90100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l2_ne_vis">
+          <pose>1.25000 1.25000 0.90100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l2_sw_vis">
+          <pose>-1.25000 -1.25000 0.90100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="spot_l2_se_vis">
+          <pose>1.25000 -1.25000 0.90100 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.50000 0.50000 0.00200</size></box></geometry>
+          <material><ambient>0.1569 0.3922 0.1961 1</ambient><diffuse>0.1569 0.3922 0.1961 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    
+    <model name="ramp_red">
+      <static>true</static>
+      <pose>-3.50000 0.95000 0 0 0 0</pose>
+      <link name="link">
+        
+        <collision name="ramp_red_slope_col">
+          <pose>0.00000 -0.00253 0.28522 -0.16978 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 3.55106 0.03000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ramp_red_slope_vis">
+          <pose>0.00000 -0.00253 0.28522 -0.16978 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 3.55106 0.03000</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        
+        <visual name="ramp_red_under_0_vis">
+          <pose>0.00000 -1.45833 0.26750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.53500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_red_under_1_vis">
+          <pose>0.00000 -0.87500 0.21750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.43500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_red_under_2_vis">
+          <pose>0.00000 -0.29167 0.16750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.33500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_red_under_3_vis">
+          <pose>0.00000 0.29167 0.11750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.23500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_red_under_4_vis">
+          <pose>0.00000 0.87500 0.06750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.13500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_red_under_5_vis">
+          <pose>0.00000 1.45833 0.01750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.03500</size></box></geometry>
+          <material><ambient>0.7843 0.5882 0.5490 1</ambient><diffuse>0.7843 0.5882 0.5490 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="ramp_blue">
+      <static>true</static>
+      <pose>3.50000 0.95000 0 0 0 0</pose>
+      <link name="link">
+        
+        <collision name="ramp_blue_slope_col">
+          <pose>0.00000 -0.00253 0.28522 -0.16978 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 3.55106 0.03000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="ramp_blue_slope_vis">
+          <pose>0.00000 -0.00253 0.28522 -0.16978 0.00000 0.00000</pose>
+          <geometry><box><size>1.00000 3.55106 0.03000</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        
+        <visual name="ramp_blue_under_0_vis">
+          <pose>0.00000 -1.45833 0.26750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.53500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_blue_under_1_vis">
+          <pose>0.00000 -0.87500 0.21750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.43500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_blue_under_2_vis">
+          <pose>0.00000 -0.29167 0.16750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.33500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_blue_under_3_vis">
+          <pose>0.00000 0.29167 0.11750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.23500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_blue_under_4_vis">
+          <pose>0.00000 0.87500 0.06750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.13500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="ramp_blue_under_5_vis">
+          <pose>0.00000 1.45833 0.01750 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.99000 0.58333 0.03500</size></box></geometry>
+          <material><ambient>0.5098 0.7059 0.7843 1</ambient><diffuse>0.5098 0.7059 0.7843 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    
+    <model name="mustika_pillar">
+      <static>true</static>
+      <pose>0.00000 4.25000 0.00000 0 0 0</pose>
+      <link name="link">
+        
+        <collision name="mustika_pillar_base_col">
+          <pose>0 0 0.20000 0 0 0</pose>
+          <geometry><cylinder><radius>0.13500</radius><length>0.40000</length></cylinder></geometry>
+        </collision>
+        <visual name="mustika_pillar_base_vis">
+          <pose>0 0 0.20000 0 0 0</pose>
+          <geometry><cylinder><radius>0.13500</radius><length>0.40000</length></cylinder></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_0_col">
+          <pose>0.11250 0.00000 0.45000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_0_vis">
+          <pose>0.11250 0.00000 0.45000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_1_col">
+          <pose>0.10394 0.04305 0.45000 0.00000 0.00000 0.39270</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_1_vis">
+          <pose>0.10394 0.04305 0.45000 0.00000 0.00000 0.39270</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_2_col">
+          <pose>0.07955 0.07955 0.45000 0.00000 0.00000 0.78540</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_2_vis">
+          <pose>0.07955 0.07955 0.45000 0.00000 0.00000 0.78540</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_3_col">
+          <pose>0.04305 0.10394 0.45000 0.00000 0.00000 1.17810</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_3_vis">
+          <pose>0.04305 0.10394 0.45000 0.00000 0.00000 1.17810</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_4_col">
+          <pose>0.00000 0.11250 0.45000 0.00000 0.00000 1.57080</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_4_vis">
+          <pose>0.00000 0.11250 0.45000 0.00000 0.00000 1.57080</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_5_col">
+          <pose>-0.04305 0.10394 0.45000 0.00000 0.00000 1.96350</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_5_vis">
+          <pose>-0.04305 0.10394 0.45000 0.00000 0.00000 1.96350</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_6_col">
+          <pose>-0.07955 0.07955 0.45000 0.00000 0.00000 2.35619</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_6_vis">
+          <pose>-0.07955 0.07955 0.45000 0.00000 0.00000 2.35619</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_7_col">
+          <pose>-0.10394 0.04305 0.45000 0.00000 0.00000 2.74889</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_7_vis">
+          <pose>-0.10394 0.04305 0.45000 0.00000 0.00000 2.74889</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_8_col">
+          <pose>-0.11250 0.00000 0.45000 0.00000 0.00000 3.14159</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_8_vis">
+          <pose>-0.11250 0.00000 0.45000 0.00000 0.00000 3.14159</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_9_col">
+          <pose>-0.10394 -0.04305 0.45000 0.00000 0.00000 3.53429</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_9_vis">
+          <pose>-0.10394 -0.04305 0.45000 0.00000 0.00000 3.53429</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_10_col">
+          <pose>-0.07955 -0.07955 0.45000 0.00000 0.00000 3.92699</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_10_vis">
+          <pose>-0.07955 -0.07955 0.45000 0.00000 0.00000 3.92699</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_11_col">
+          <pose>-0.04305 -0.10394 0.45000 0.00000 0.00000 4.31969</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_11_vis">
+          <pose>-0.04305 -0.10394 0.45000 0.00000 0.00000 4.31969</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_12_col">
+          <pose>-0.00000 -0.11250 0.45000 0.00000 0.00000 4.71239</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_12_vis">
+          <pose>-0.00000 -0.11250 0.45000 0.00000 0.00000 4.71239</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_13_col">
+          <pose>0.04305 -0.10394 0.45000 0.00000 0.00000 5.10509</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_13_vis">
+          <pose>0.04305 -0.10394 0.45000 0.00000 0.00000 5.10509</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_14_col">
+          <pose>0.07955 -0.07955 0.45000 0.00000 0.00000 5.49779</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_14_vis">
+          <pose>0.07955 -0.07955 0.45000 0.00000 0.00000 5.49779</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="mustika_pillar_rim_15_col">
+          <pose>0.10394 -0.04305 0.45000 0.00000 0.00000 5.89049</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="mustika_pillar_rim_15_vis">
+          <pose>0.10394 -0.04305 0.45000 0.00000 0.00000 5.89049</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    
+    <model name="central_pillar">
+      <static>true</static>
+      <pose>0.00000 0.00000 0.90000 0 0 0</pose>
+      <link name="link">
+        
+        <collision name="central_pillar_base_col">
+          <pose>0 0 0.35000 0 0 0</pose>
+          <geometry><cylinder><radius>0.13500</radius><length>0.70000</length></cylinder></geometry>
+        </collision>
+        <visual name="central_pillar_base_vis">
+          <pose>0 0 0.35000 0 0 0</pose>
+          <geometry><cylinder><radius>0.13500</radius><length>0.70000</length></cylinder></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_0_col">
+          <pose>0.11250 0.00000 0.75000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_0_vis">
+          <pose>0.11250 0.00000 0.75000 0.00000 0.00000 0.00000</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_1_col">
+          <pose>0.10394 0.04305 0.75000 0.00000 0.00000 0.39270</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_1_vis">
+          <pose>0.10394 0.04305 0.75000 0.00000 0.00000 0.39270</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_2_col">
+          <pose>0.07955 0.07955 0.75000 0.00000 0.00000 0.78540</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_2_vis">
+          <pose>0.07955 0.07955 0.75000 0.00000 0.00000 0.78540</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_3_col">
+          <pose>0.04305 0.10394 0.75000 0.00000 0.00000 1.17810</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_3_vis">
+          <pose>0.04305 0.10394 0.75000 0.00000 0.00000 1.17810</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_4_col">
+          <pose>0.00000 0.11250 0.75000 0.00000 0.00000 1.57080</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_4_vis">
+          <pose>0.00000 0.11250 0.75000 0.00000 0.00000 1.57080</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_5_col">
+          <pose>-0.04305 0.10394 0.75000 0.00000 0.00000 1.96350</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_5_vis">
+          <pose>-0.04305 0.10394 0.75000 0.00000 0.00000 1.96350</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_6_col">
+          <pose>-0.07955 0.07955 0.75000 0.00000 0.00000 2.35619</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_6_vis">
+          <pose>-0.07955 0.07955 0.75000 0.00000 0.00000 2.35619</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_7_col">
+          <pose>-0.10394 0.04305 0.75000 0.00000 0.00000 2.74889</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_7_vis">
+          <pose>-0.10394 0.04305 0.75000 0.00000 0.00000 2.74889</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_8_col">
+          <pose>-0.11250 0.00000 0.75000 0.00000 0.00000 3.14159</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_8_vis">
+          <pose>-0.11250 0.00000 0.75000 0.00000 0.00000 3.14159</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_9_col">
+          <pose>-0.10394 -0.04305 0.75000 0.00000 0.00000 3.53429</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_9_vis">
+          <pose>-0.10394 -0.04305 0.75000 0.00000 0.00000 3.53429</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_10_col">
+          <pose>-0.07955 -0.07955 0.75000 0.00000 0.00000 3.92699</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_10_vis">
+          <pose>-0.07955 -0.07955 0.75000 0.00000 0.00000 3.92699</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_11_col">
+          <pose>-0.04305 -0.10394 0.75000 0.00000 0.00000 4.31969</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_11_vis">
+          <pose>-0.04305 -0.10394 0.75000 0.00000 0.00000 4.31969</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_12_col">
+          <pose>-0.00000 -0.11250 0.75000 0.00000 0.00000 4.71239</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_12_vis">
+          <pose>-0.00000 -0.11250 0.75000 0.00000 0.00000 4.71239</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_13_col">
+          <pose>0.04305 -0.10394 0.75000 0.00000 0.00000 5.10509</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_13_vis">
+          <pose>0.04305 -0.10394 0.75000 0.00000 0.00000 5.10509</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_14_col">
+          <pose>0.07955 -0.07955 0.75000 0.00000 0.00000 5.49779</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_14_vis">
+          <pose>0.07955 -0.07955 0.75000 0.00000 0.00000 5.49779</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <collision name="central_pillar_rim_15_col">
+          <pose>0.10394 -0.04305 0.75000 0.00000 0.00000 5.89049</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="central_pillar_rim_15_vis">
+          <pose>0.10394 -0.04305 0.75000 0.00000 0.00000 5.89049</pose>
+          <geometry><box><size>0.04500 0.04639 0.10000</size></box></geometry>
+          <material><ambient>0.3922 0.2431 0.0000 1</ambient><diffuse>0.3922 0.2431 0.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    
+    <model name="earth_block_red_01">
+      <pose>-5.28000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_02">
+      <pose>-4.89000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_03">
+      <pose>-4.50000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_04">
+      <pose>-4.11000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_05">
+      <pose>-3.72000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_06">
+      <pose>-5.28000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_07">
+      <pose>-4.89000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_08">
+      <pose>-4.50000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_09">
+      <pose>-4.11000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_10">
+      <pose>-3.72000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_11">
+      <pose>-5.28000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_12">
+      <pose>-4.89000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_13">
+      <pose>-4.50000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_14">
+      <pose>-4.11000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_15">
+      <pose>-3.72000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_16">
+      <pose>-5.28000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_17">
+      <pose>-4.89000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_18">
+      <pose>-4.50000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_19">
+      <pose>-4.11000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_red_20">
+      <pose>-3.72000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_01">
+      <pose>3.72000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_02">
+      <pose>4.11000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_03">
+      <pose>4.50000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_04">
+      <pose>4.89000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_05">
+      <pose>5.28000 4.78000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_06">
+      <pose>3.72000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_07">
+      <pose>4.11000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_08">
+      <pose>4.50000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_09">
+      <pose>4.89000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_10">
+      <pose>5.28000 5.22000 0.17500 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_11">
+      <pose>3.72000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_12">
+      <pose>4.11000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_13">
+      <pose>4.50000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_14">
+      <pose>4.89000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_15">
+      <pose>5.28000 4.78000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_16">
+      <pose>3.72000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_17">
+      <pose>4.11000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_18">
+      <pose>4.50000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_19">
+      <pose>4.89000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="earth_block_blue_20">
+      <pose>5.28000 5.22000 0.52700 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.6</mass>
+          <inertia>
+            <ixx>0.012250</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.012250</iyy><iyz>0</iyz><izz>0.012250</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="body_vis">
+          <geometry><box><size>0.35 0.35 0.35</size></box></geometry>
+          <material><ambient>0.7255 0.5686 0.3922 1</ambient><diffuse>0.7255 0.5686 0.3922 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="stripe_vis">
+          <geometry><box><size>0.352 0.352 0.07</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_01">
+      <pose>-0.20000 -3.90000 0.10200 0 0 -1.57080</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_02">
+      <pose>0.20000 -3.90000 0.10200 0 0 1.57080</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_03">
+      <pose>-0.40000 -4.10000 0.10200 0 0 0.00000</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_04">
+      <pose>0.00000 -4.10000 0.10200 0 0 3.14159</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_05">
+      <pose>0.40000 -4.10000 0.10200 0 0 0.00000</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_06">
+      <pose>-0.20000 -4.30000 0.10200 0 0 0.00000</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_07">
+      <pose>0.20000 -4.30000 0.10200 0 0 3.14159</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_08">
+      <pose>-0.40000 -4.50000 0.10200 0 0 3.14159</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_09">
+      <pose>0.00000 -4.50000 0.10200 0 0 0.00000</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_10">
+      <pose>0.40000 -4.50000 0.10200 0 0 3.14159</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_11">
+      <pose>-0.20000 -4.70000 0.10200 0 0 1.57080</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="sky_block_12">
+      <pose>0.20000 -4.70000 0.10200 0 0 -1.57080</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.22</mass>
+          <inertia>
+            <ixx>0.001467</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001467</iyy><iyz>0</iyz><izz>0.001467</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <surface><friction><ode><mu>0.7</mu><mu2>0.7</mu2></ode></friction></surface>
+        </collision>
+        <visual name="red_half_vis">
+          <pose>0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.8745 0.1333 0.1333 1</ambient><diffuse>0.8745 0.1333 0.1333 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="blue_half_vis">
+          <pose>-0.05000 0 0 0 0 0</pose>
+          <geometry><box><size>0.10000 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1961 0.0000 1.0000 1</ambient><diffuse>0.1961 0.0000 1.0000 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+    <model name="mustika">
+      <pose>0.00000 4.25000 0.55608 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.27</mass>
+          <inertia>
+            <ixx>0.001191</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>0.001191</iyy><iyz>0</iyz><izz>0.001191</izz>
+          </inertia>
+        </inertial>
+        <collision name="col">
+          <geometry><sphere><radius>0.105</radius></sphere></geometry>
+          <surface>
+            <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.3</restitution_coefficient></bounce>
+          </surface>
+        </collision>
+        <visual name="yellow_vis">
+          <geometry><sphere><radius>0.105</radius></sphere></geometry>
+          <material><ambient>0.9608 0.7647 0.0980 1</ambient><diffuse>0.9608 0.7647 0.0980 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+        <visual name="band_vis">
+          <geometry><cylinder><radius>0.1060</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.0784 0.3725 0.7255 1</ambient><diffuse>0.0784 0.3725 0.7255 1</diffuse><specular>0.12 0.12 0.12 1</specular></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

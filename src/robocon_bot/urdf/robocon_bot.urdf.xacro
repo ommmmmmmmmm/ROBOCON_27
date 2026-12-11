@@ -1,0 +1,460 @@
+<?xml version="1.0"?>
+<robot name="robocon_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Dimensions and physical properties (fits within 700x700 mm Start/Retry Zone) -->
+  <xacro:property name="chassis_length" value="0.36"/>
+  <xacro:property name="chassis_width" value="0.30"/>
+  <xacro:property name="chassis_height" value="0.12"/>
+  <xacro:property name="chassis_mass" value="8.0"/>
+  <xacro:property name="chassis_x" value="-0.04"/>
+
+  <xacro:property name="wheel_radius" value="0.08"/>
+  <xacro:property name="wheel_width" value="0.045"/>
+  <xacro:property name="wheel_mass" value="0.9"/>
+  <xacro:property name="wheel_separation" value="0.36"/>
+  <xacro:property name="wheel_x" value="-0.02"/>
+  <xacro:property name="ground_clearance" value="0.04"/>
+
+  <xacro:property name="caster_radius" value="0.03"/>
+  <xacro:property name="caster_mass" value="0.25"/>
+
+  <!-- base_link center height above ground -->
+  <xacro:property name="base_z" value="${ground_clearance + chassis_height / 2.0}"/>
+  <!-- wheel/caster offsets relative to base_link -->
+  <xacro:property name="wheel_z" value="${wheel_radius - base_z}"/>
+  <xacro:property name="caster_z" value="${caster_radius - base_z}"/>
+
+  <!-- Forklift dimensions -->
+  <xacro:property name="mast_x" value="0.15"/>
+  <xacro:property name="mast_height" value="0.96"/>
+  <xacro:property name="fork_open_y" value="0.227"/>
+  <xacro:property name="fork_length" value="0.30"/>
+  <xacro:property name="fork_thickness" value="0.024"/>
+  <xacro:property name="fork_height" value="0.080"/>
+
+  <!-- Materials for RViz -->
+  <material name="chassis_blue">
+    <color rgba="0.12 0.35 0.72 1.0"/>
+  </material>
+  <material name="accent_orange">
+    <color rgba="0.95 0.45 0.10 1.0"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.15 0.15 0.17 1.0"/>
+  </material>
+  <material name="metal_silver">
+    <color rgba="0.72 0.74 0.78 1.0"/>
+  </material>
+  <material name="fork_yellow">
+    <color rgba="0.95 0.72 0.12 1.0"/>
+  </material>
+
+  <!-- Ground projection frame -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${base_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Main chassis -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="${chassis_x} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="chassis_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="${chassis_x} 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="${chassis_x - 0.04} 0 0" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <inertia
+        ixx="${chassis_mass / 12.0 * (chassis_width * chassis_width + chassis_height * chassis_height)}"
+        ixy="0.0" ixz="0.0"
+        iyy="${chassis_mass / 12.0 * (chassis_length * chassis_length + chassis_height * chassis_height)}"
+        iyz="0.0"
+        izz="${chassis_mass / 12.0 * (chassis_length * chassis_length + chassis_width * chassis_width)}"/>
+    </inertial>
+  </link>
+
+  <!-- Rear battery / counterweight block for lift stability -->
+  <link name="counterweight_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.26 0.09"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.11 0.26 0.09"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2.5"/>
+      <inertia ixx="0.016" ixy="0.0" ixz="0.0" iyy="0.004" iyz="0.0" izz="0.017"/>
+    </inertial>
+  </link>
+
+  <joint name="counterweight_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="counterweight_link"/>
+    <origin xyz="-0.16 0 ${chassis_height / 2.0 + 0.045}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Forklift vertical mast (fixed to base_link) -->
+  <link name="mast_link">
+    <!-- Left mast rail -->
+    <visual>
+      <origin xyz="0 0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+    </collision>
+    <!-- Right mast rail -->
+    <visual>
+      <origin xyz="0 -0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 -0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+    </collision>
+    <!-- Top crossbar -->
+    <visual>
+      <origin xyz="0 0 ${mast_height - 0.018}" rpy="0 0 0"/>
+      <geometry><box size="0.035 0.255 0.035"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <!-- Rear brace struts -->
+    <visual>
+      <origin xyz="-0.09 0.10 0.24" rpy="0 0.48 0"/>
+      <geometry><box size="0.025 0.025 0.34"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.09 -0.10 0.24" rpy="0 0.48 0"/>
+      <geometry><box size="0.025 0.025 0.34"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <mass value="1.2"/>
+      <inertia ixx="0.09" ixy="0.0" ixz="0.0" iyy="0.09" iyz="0.0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <joint name="mast_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mast_link"/>
+    <origin xyz="${mast_x} 0 -0.04" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Vertical lift carriage (moves 0.0 -> 0.80 m along Z) -->
+  <link name="fork_carriage_link">
+    <visual>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><box size="0.025 0.46 0.10"/></geometry>
+      <material name="accent_orange"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><box size="0.025 0.46 0.10"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <mass value="0.6"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <joint name="fork_lift_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="fork_carriage_link"/>
+    <origin xyz="${mast_x + 0.032} 0 -0.045" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.80" effort="200.0" velocity="0.6"/>
+    <dynamics damping="5.0" friction="0.2"/>
+  </joint>
+
+  <!-- Clamping fork arm macro -->
+  <xacro:macro name="fork_arm" params="prefix y_sign">
+    <link name="${prefix}_fork_link">
+      <!-- Main fork arm -->
+      <visual>
+        <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
+        <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
+        <material name="fork_yellow"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
+        <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
+      </collision>
+      <!-- Outward-angled entry tip to funnel slightly misaligned blocks -->
+      <visual>
+        <origin xyz="${fork_length + 0.012} ${y_sign * 0.008} 0" rpy="0 0 ${y_sign * 0.45}"/>
+        <geometry><box size="0.035 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+        <material name="fork_yellow"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length + 0.012} ${y_sign * 0.008} 0" rpy="0 0 ${y_sign * 0.45}"/>
+        <geometry><box size="0.035 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+      </collision>
+      <!-- High-friction inner grip pad -->
+      <visual>
+        <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} 0" rpy="0 0 0"/>
+        <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} 0" rpy="0 0 0"/>
+        <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
+        <mass value="0.35"/>
+        <inertia ixx="0.0005" ixy="0.0" ixz="0.0" iyy="0.003" iyz="0.0" izz="0.003"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_fork_joint" type="prismatic">
+      <parent link="fork_carriage_link"/>
+      <child link="${prefix}_fork_link"/>
+      <origin xyz="0.012 ${y_sign * fork_open_y} 0.020" rpy="0 0 0"/>
+      <axis xyz="0 ${-y_sign} 0"/>
+      <limit lower="0.0" upper="0.13" effort="80.0" velocity="0.4"/>
+      <dynamics damping="3.0" friction="0.1"/>
+    </joint>
+
+    <gazebo reference="${prefix}_fork_link">
+      <mu1>2.0</mu1>
+      <mu2>2.0</mu2>
+      <kp>500000.0</kp>
+      <kd>50.0</kd>
+      <material>
+        <ambient>0.95 0.72 0.12 1</ambient>
+        <diffuse>0.95 0.72 0.12 1</diffuse>
+        <specular>0.3 0.3 0.3 1</specular>
+      </material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:fork_arm prefix="left" y_sign="1"/>
+  <xacro:fork_arm prefix="right" y_sign="-1"/>
+
+  <!-- Drive wheel macro -->
+  <xacro:macro name="drive_wheel" params="prefix y_offset">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia
+          ixx="${wheel_mass / 12.0 * (3.0 * wheel_radius * wheel_radius + wheel_width * wheel_width)}"
+          ixy="0.0" ixz="0.0"
+          iyy="${wheel_mass / 12.0 * (3.0 * wheel_radius * wheel_radius + wheel_width * wheel_width)}"
+          iyz="0.0"
+          izz="${0.5 * wheel_mass * wheel_radius * wheel_radius}"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${wheel_x} ${y_offset} ${wheel_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.1" friction="0.05"/>
+    </joint>
+
+    <gazebo reference="${prefix}_wheel_link">
+      <mu1>1.2</mu1>
+      <mu2>1.2</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <material>
+        <ambient>0.15 0.15 0.17 1</ambient>
+        <diffuse>0.15 0.15 0.17 1</diffuse>
+        <specular>0.3 0.3 0.3 1</specular>
+      </material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:drive_wheel prefix="left" y_offset="${wheel_separation / 2.0}"/>
+  <xacro:drive_wheel prefix="right" y_offset="${-wheel_separation / 2.0}"/>
+
+  <!-- Low-friction caster macro -->
+  <xacro:macro name="caster_wheel" params="prefix x_offset y_offset">
+    <link name="${prefix}_caster_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+        <material name="metal_silver"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${caster_mass}"/>
+        <inertia
+          ixx="${0.4 * caster_mass * caster_radius * caster_radius}"
+          ixy="0.0" ixz="0.0"
+          iyy="${0.4 * caster_mass * caster_radius * caster_radius}"
+          iyz="0.0"
+          izz="${0.4 * caster_mass * caster_radius * caster_radius}"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${prefix}_caster_link"/>
+      <origin xyz="${x_offset} ${y_offset} ${caster_z}" rpy="0 0 0"/>
+    </joint>
+
+    <gazebo reference="${prefix}_caster_link">
+      <mu1>0.001</mu1>
+      <mu2>0.001</mu2>
+      <material>
+        <ambient>0.72 0.74 0.78 1</ambient>
+        <diffuse>0.72 0.74 0.78 1</diffuse>
+        <specular>0.6 0.6 0.6 1</specular>
+      </material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster_wheel prefix="front_left" x_offset="0.11" y_offset="0.09"/>
+  <xacro:caster_wheel prefix="front_right" x_offset="0.11" y_offset="-0.09"/>
+  <xacro:caster_wheel prefix="rear" x_offset="-0.19" y_offset="0.0"/>
+
+  <!-- Gazebo materials -->
+  <gazebo reference="base_link">
+    <material>
+      <ambient>0.12 0.35 0.72 1</ambient>
+      <diffuse>0.12 0.35 0.72 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+    </material>
+  </gazebo>
+
+  <gazebo reference="counterweight_link">
+    <material>
+      <ambient>0.15 0.15 0.17 1</ambient>
+      <diffuse>0.15 0.15 0.17 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+    </material>
+  </gazebo>
+
+  <gazebo reference="mast_link">
+    <material>
+      <ambient>0.72 0.74 0.78 1</ambient>
+      <diffuse>0.72 0.74 0.78 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+    </material>
+  </gazebo>
+
+  <gazebo reference="fork_carriage_link">
+    <material>
+      <ambient>0.95 0.45 0.10 1</ambient>
+      <diffuse>0.95 0.45 0.10 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+    </material>
+  </gazebo>
+
+  <!-- Gazebo Harmonic plugins: DiffDrive, JointStatePublisher, and Forklift Controllers -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <max_linear_acceleration>2.5</max_linear_acceleration>
+      <min_linear_acceleration>-2.5</min_linear_acceleration>
+      <max_angular_acceleration>4.0</max_angular_acceleration>
+      <min_angular_acceleration>-4.0</min_angular_acceleration>
+      <max_linear_velocity>2.0</max_linear_velocity>
+      <min_linear_velocity>-2.0</min_linear_velocity>
+      <max_angular_velocity>3.0</max_angular_velocity>
+      <min_angular_velocity>-3.0</min_angular_velocity>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <joint_name>fork_lift_joint</joint_name>
+      <joint_name>left_fork_joint</joint_name>
+      <joint_name>right_fork_joint</joint_name>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>fork_lift_joint</joint_name>
+      <topic>/fork_lift/cmd_pos</topic>
+      <p_gain>800.0</p_gain>
+      <i_gain>80.0</i_gain>
+      <d_gain>60.0</d_gain>
+      <i_max>40.0</i_max>
+      <i_min>-40.0</i_min>
+      <cmd_max>180.0</cmd_max>
+      <cmd_min>-180.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>left_fork_joint</joint_name>
+      <topic>/fork_clamp/cmd_pos</topic>
+      <p_gain>1000.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>40.0</d_gain>
+      <cmd_max>60.0</cmd_max>
+      <cmd_min>-60.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>right_fork_joint</joint_name>
+      <topic>/fork_clamp/cmd_pos</topic>
+      <p_gain>1000.0</p_gain>
+      <i_gain>0.0</i_gain>
+      <d_gain>40.0</d_gain>
+      <cmd_max>60.0</cmd_max>
+      <cmd_min>-60.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+  </gazebo>
+
+</robot>

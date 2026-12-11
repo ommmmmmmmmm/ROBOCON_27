@@ -1,0 +1,46 @@
+[0.019s] Invoking command in '/home/om/Desktop/ROBOCON/build/robocon_bot': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/om/Desktop/ROBOCON/src/robocon_bot -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/om/Desktop/ROBOCON/install/robocon_bot
+[0.160s] -- The C compiler identification is GNU 13.3.0
+[0.259s] -- The CXX compiler identification is GNU 13.3.0
+[0.282s] -- Detecting C compiler ABI info
+[0.399s] -- Detecting C compiler ABI info - done
+[0.406s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.406s] -- Detecting C compile features
+[0.407s] -- Detecting C compile features - done
+[0.417s] -- Detecting CXX compiler ABI info
+[0.529s] -- Detecting CXX compiler ABI info - done
+[0.536s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.536s] -- Detecting CXX compile features
+[0.536s] -- Detecting CXX compile features - done
+[0.540s] -- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.690s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[0.779s] -- Override CMake install command with custom implementation using symlinks instead of copying resources
+[0.924s] -- Configuring done (0.9s)
+[0.926s] -- Generating done (0.0s)
+[0.930s] -- Build files have been written to: /home/om/Desktop/ROBOCON/build/robocon_bot
+[0.939s] Invoked command in '/home/om/Desktop/ROBOCON/build/robocon_bot' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/om/Desktop/ROBOCON/src/robocon_bot -DAMENT_CMAKE_SYMLINK_INSTALL=1 -DCMAKE_INSTALL_PREFIX=/home/om/Desktop/ROBOCON/install/robocon_bot
+[0.941s] Invoking command in '/home/om/Desktop/ROBOCON/build/robocon_bot': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/om/Desktop/ROBOCON/build/robocon_bot -- -j12 -l12
+[0.990s] Invoked command in '/home/om/Desktop/ROBOCON/build/robocon_bot' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/om/Desktop/ROBOCON/build/robocon_bot -- -j12 -l12
+[1.001s] Invoking command in '/home/om/Desktop/ROBOCON/build/robocon_bot': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/om/Desktop/ROBOCON/build/robocon_bot
+[1.011s] -- Install configuration: ""
+[1.011s] -- Execute custom install script
+[1.011s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/bridge.yaml
+[1.022s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/sim.launch.py
+[1.034s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/robocon_bot.urdf.xacro
+[1.046s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/arena.sdf
+[1.062s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/package_run_dependencies/robocon_bot
+[1.078s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/parent_prefix_path/robocon_bot
+[1.089s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.sh
+[1.101s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.dsv
+[1.112s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.sh
+[1.124s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.dsv
+[1.136s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.bash
+[1.149s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.sh
+[1.160s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.zsh
+[1.171s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.dsv
+[1.184s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.dsv
+[1.195s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/packages/robocon_bot
+[1.208s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig.cmake
+[1.221s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig-version.cmake
+[1.233s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.xml
+[1.245s] -- Installing: /home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/keyboard_teleop
+[1.248s] Invoked command in '/home/om/Desktop/ROBOCON/build/robocon_bot' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/om/robocon_ws/install/robocon_bringup:/home/om/ros2_ws/install/exp1:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/om/Desktop/ROBOCON/build/robocon_bot

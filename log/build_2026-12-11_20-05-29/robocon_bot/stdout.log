@@ -1,0 +1,28 @@
+-- Found ament_cmake: 2.5.6 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Configuring done (0.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/om/Desktop/ROBOCON/build/robocon_bot
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/bridge.yaml
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/sim.launch.py
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/robocon_bot.urdf.xacro
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/arena.sdf
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/robocon_2027.sdf
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/package_run_dependencies/robocon_bot
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/parent_prefix_path/robocon_bot
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.sh
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.dsv
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.bash
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.sh
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.zsh
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.dsv
+-- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.dsv
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/packages/robocon_bot
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig.cmake
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig-version.cmake
+-- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.xml
+-- Installing: /home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/keyboard_teleop
