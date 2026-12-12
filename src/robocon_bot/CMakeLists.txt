@@ -14,4 +14,16 @@ install(
   RENAME keyboard_teleop
 )
 
+install(
+  PROGRAMS scripts/auto_earth_transfer.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME auto_earth_transfer
+)
+
+install(
+  PROGRAMS scripts/auto_builder.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME auto_builder
+)
+
 ament_package()

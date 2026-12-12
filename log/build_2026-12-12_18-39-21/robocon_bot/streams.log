@@ -1,0 +1,32 @@
+[0.017s] Invoking command in '/home/om/Desktop/ROBOCON/build/robocon_bot': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/om/Desktop/ROBOCON/build/robocon_bot -- -j12 -l12
+[0.078s] Invoked command in '/home/om/Desktop/ROBOCON/build/robocon_bot' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --build /home/om/Desktop/ROBOCON/build/robocon_bot -- -j12 -l12
+[0.098s] Invoking command in '/home/om/Desktop/ROBOCON/build/robocon_bot': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/om/Desktop/ROBOCON/build/robocon_bot
+[0.109s] -- Install configuration: ""
+[0.109s] -- Execute custom install script
+[0.110s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/bridge.yaml
+[0.110s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/builder_rviz.rviz
+[0.110s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/__pycache__/sim.launch.cpython-312.pyc
+[0.110s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/sim.launch.py
+[0.110s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/builder_bot.urdf.xacro
+[0.111s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/robocon_bot.urdf.xacro
+[0.111s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/arena.sdf
+[0.111s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/robocon_2027.sdf
+[0.111s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/package_run_dependencies/robocon_bot
+[0.112s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/parent_prefix_path/robocon_bot
+[0.112s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.sh
+[0.112s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/ament_prefix_path.dsv
+[0.112s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.sh
+[0.112s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/environment/path.dsv
+[0.113s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.bash
+[0.113s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.sh
+[0.113s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.zsh
+[0.113s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/local_setup.dsv
+[0.114s] -- Symlinking: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.dsv
+[0.129s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/ament_index/resource_index/packages/robocon_bot
+[0.129s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig.cmake
+[0.130s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/cmake/robocon_botConfig-version.cmake
+[0.130s] -- Up-to-date symlink: /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/package.xml
+[0.130s] -- Up-to-date: /home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/keyboard_teleop
+[0.130s] -- Installing: /home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/auto_earth_transfer
+[0.131s] -- Installing: /home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/auto_builder
+[0.139s] Invoked command in '/home/om/Desktop/ROBOCON/build/robocon_bot' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake --install /home/om/Desktop/ROBOCON/build/robocon_bot

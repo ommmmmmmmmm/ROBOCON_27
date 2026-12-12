@@ -1,5 +1,8 @@
 /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/bridge.yaml
+/home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/config/builder_rviz.rviz
+/home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/__pycache__/sim.launch.cpython-312.pyc
 /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/launch/sim.launch.py
+/home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/builder_bot.urdf.xacro
 /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/urdf/robocon_bot.urdf.xacro
 /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/arena.sdf
 /home/om/Desktop/ROBOCON/install/robocon_bot/share/robocon_bot/worlds/robocon_2027.sdf
