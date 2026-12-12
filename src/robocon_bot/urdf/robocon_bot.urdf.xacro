@@ -12,7 +12,7 @@
   <xacro:property name="wheel_width" value="0.045"/>
   <xacro:property name="wheel_mass" value="0.9"/>
   <xacro:property name="wheel_separation" value="0.36"/>
-  <xacro:property name="wheel_x" value="-0.02"/>
+  <xacro:property name="wheel_x" value="0.06"/>
   <xacro:property name="ground_clearance" value="0.04"/>
 
   <xacro:property name="caster_radius" value="0.03"/>
@@ -28,9 +28,10 @@
   <xacro:property name="mast_x" value="0.15"/>
   <xacro:property name="mast_height" value="0.96"/>
   <xacro:property name="fork_open_y" value="0.227"/>
-  <xacro:property name="fork_length" value="0.30"/>
+  <xacro:property name="fork_length" value="0.28"/>
   <xacro:property name="fork_thickness" value="0.024"/>
   <xacro:property name="fork_height" value="0.080"/>
+  <xacro:property name="upper_fork_z" value="0.39"/>
 
   <!-- Materials for RViz -->
   <material name="chassis_blue">
@@ -101,8 +102,8 @@
       </geometry>
     </collision>
     <inertial>
-      <mass value="2.5"/>
-      <inertia ixx="0.016" ixy="0.0" ixz="0.0" iyy="0.004" iyz="0.0" izz="0.017"/>
+      <mass value="3.5"/>
+      <inertia ixx="0.022" ixy="0.0" ixz="0.0" iyy="0.006" iyz="0.0" izz="0.024"/>
     </inertial>
   </link>
 
@@ -175,10 +176,20 @@
       <origin xyz="0 0 0.03" rpy="0 0 0"/>
       <geometry><box size="0.025 0.46 0.10"/></geometry>
     </collision>
+    <!-- Vertical backrest alignment frame for 2-block stacks -->
+    <visual>
+      <origin xyz="0.004 0 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.020 0.22 0.44"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0.004 0 0.24" rpy="0 0 0"/>
+      <geometry><box size="0.020 0.22 0.44"/></geometry>
+    </collision>
     <inertial>
-      <origin xyz="0 0 0.03" rpy="0 0 0"/>
-      <mass value="0.6"/>
-      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.01"/>
+      <origin xyz="0 0 0.12" rpy="0 0 0"/>
+      <mass value="0.75"/>
+      <inertia ixx="0.018" ixy="0.0" ixz="0.0" iyy="0.010" iyz="0.0" izz="0.012"/>
     </inertial>
   </link>
 
@@ -187,14 +198,14 @@
     <child link="fork_carriage_link"/>
     <origin xyz="${mast_x + 0.032} 0 -0.045" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="0.0" upper="0.80" effort="200.0" velocity="0.6"/>
+    <limit lower="0.0" upper="0.80" effort="250.0" velocity="0.6"/>
     <dynamics damping="5.0" friction="0.2"/>
   </joint>
 
-  <!-- Clamping fork arm macro -->
+  <!-- Dual-tier clamping fork arm macro (grips both bottom and top Earth Blocks) -->
   <xacro:macro name="fork_arm" params="prefix y_sign">
     <link name="${prefix}_fork_link">
-      <!-- Main fork arm -->
+      <!-- Lower fork arm (bottom Earth Block & Sky Block) -->
       <visual>
         <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
         <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
@@ -204,17 +215,17 @@
         <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
         <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
       </collision>
-      <!-- Outward-angled entry tip to funnel slightly misaligned blocks -->
+      <!-- Lower outward-angled entry tip -->
       <visual>
-        <origin xyz="${fork_length + 0.012} ${y_sign * 0.008} 0" rpy="0 0 ${y_sign * 0.45}"/>
-        <geometry><box size="0.035 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+        <origin xyz="${fork_length + 0.010} ${y_sign * 0.005} 0" rpy="0 0 ${y_sign * 0.35}"/>
+        <geometry><box size="0.028 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
         <material name="fork_yellow"/>
       </visual>
       <collision>
-        <origin xyz="${fork_length + 0.012} ${y_sign * 0.008} 0" rpy="0 0 ${y_sign * 0.45}"/>
-        <geometry><box size="0.035 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+        <origin xyz="${fork_length + 0.010} ${y_sign * 0.005} 0" rpy="0 0 ${y_sign * 0.35}"/>
+        <geometry><box size="0.028 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
       </collision>
-      <!-- High-friction inner grip pad -->
+      <!-- Lower high-friction inner grip pad -->
       <visual>
         <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} 0" rpy="0 0 0"/>
         <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
@@ -224,10 +235,53 @@
         <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} 0" rpy="0 0 0"/>
         <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
       </collision>
+
+      <!-- Upper fork arm (top Earth Block in a 2-high stack) -->
+      <visual>
+        <origin xyz="${fork_length / 2.0} 0 ${upper_fork_z}" rpy="0 0 0"/>
+        <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
+        <material name="fork_yellow"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length / 2.0} 0 ${upper_fork_z}" rpy="0 0 0"/>
+        <geometry><box size="${fork_length} ${fork_thickness} ${fork_height}"/></geometry>
+      </collision>
+      <!-- Upper outward-angled entry tip -->
+      <visual>
+        <origin xyz="${fork_length + 0.010} ${y_sign * 0.005} ${upper_fork_z}" rpy="0 0 ${y_sign * 0.35}"/>
+        <geometry><box size="0.028 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+        <material name="fork_yellow"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length + 0.010} ${y_sign * 0.005} ${upper_fork_z}" rpy="0 0 ${y_sign * 0.35}"/>
+        <geometry><box size="0.028 ${fork_thickness * 0.7} ${fork_height * 0.9}"/></geometry>
+      </collision>
+      <!-- Upper high-friction inner grip pad -->
+      <visual>
+        <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} ${upper_fork_z}" rpy="0 0 0"/>
+        <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="${fork_length / 2.0} ${-y_sign * (fork_thickness / 2.0 + 0.003)} ${upper_fork_z}" rpy="0 0 0"/>
+        <geometry><box size="${fork_length * 0.88} 0.006 ${fork_height * 0.92}"/></geometry>
+      </collision>
+
+      <!-- Vertical connecting strut linking lower and upper fork arms -->
+      <visual>
+        <origin xyz="0.014 0 ${upper_fork_z / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="0.028 ${fork_thickness} ${upper_fork_z + fork_height}"/></geometry>
+        <material name="fork_yellow"/>
+      </visual>
+      <collision>
+        <origin xyz="0.014 0 ${upper_fork_z / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="0.028 ${fork_thickness} ${upper_fork_z + fork_height}"/></geometry>
+      </collision>
+
       <inertial>
-        <origin xyz="${fork_length / 2.0} 0 0" rpy="0 0 0"/>
-        <mass value="0.35"/>
-        <inertia ixx="0.0005" ixy="0.0" ixz="0.0" iyy="0.003" iyz="0.0" izz="0.003"/>
+        <origin xyz="${fork_length / 2.0} 0 ${upper_fork_z / 2.0}" rpy="0 0 0"/>
+        <mass value="0.50"/>
+        <inertia ixx="0.012" ixy="0.0" ixz="0.0" iyy="0.015" iyz="0.0" izz="0.005"/>
       </inertial>
     </link>
 
@@ -236,7 +290,7 @@
       <child link="${prefix}_fork_link"/>
       <origin xyz="0.012 ${y_sign * fork_open_y} 0.020" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
-      <limit lower="0.0" upper="0.13" effort="80.0" velocity="0.4"/>
+      <limit lower="0.0" upper="0.13" effort="120.0" velocity="0.4"/>
       <dynamics damping="3.0" friction="0.1"/>
     </joint>
 
@@ -309,7 +363,7 @@
   <xacro:drive_wheel prefix="right" y_offset="${-wheel_separation / 2.0}"/>
 
   <!-- Low-friction caster macro -->
-  <xacro:macro name="caster_wheel" params="prefix x_offset y_offset">
+  <xacro:macro name="caster_wheel" params="prefix x_offset y_offset z_clearance:=0.0">
     <link name="${prefix}_caster_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -338,7 +392,7 @@
     <joint name="${prefix}_caster_joint" type="fixed">
       <parent link="base_link"/>
       <child link="${prefix}_caster_link"/>
-      <origin xyz="${x_offset} ${y_offset} ${caster_z}" rpy="0 0 0"/>
+      <origin xyz="${x_offset} ${y_offset} ${caster_z + z_clearance}" rpy="0 0 0"/>
     </joint>
 
     <gazebo reference="${prefix}_caster_link">
@@ -352,9 +406,10 @@
     </gazebo>
   </xacro:macro>
 
-  <xacro:caster_wheel prefix="front_left" x_offset="0.11" y_offset="0.09"/>
-  <xacro:caster_wheel prefix="front_right" x_offset="0.11" y_offset="-0.09"/>
-  <xacro:caster_wheel prefix="rear" x_offset="-0.19" y_offset="0.0"/>
+  <!-- Raised front anti-tip casters so drive wheels never lift on concave ramp transitions -->
+  <xacro:caster_wheel prefix="front_left" x_offset="0.11" y_offset="0.09" z_clearance="0.018"/>
+  <xacro:caster_wheel prefix="front_right" x_offset="0.11" y_offset="-0.09" z_clearance="0.018"/>
+  <xacro:caster_wheel prefix="rear" x_offset="-0.19" y_offset="0.0" z_clearance="0.0"/>
 
   <!-- Gazebo materials -->
   <gazebo reference="base_link">
@@ -399,7 +454,7 @@
       <odom_publish_frequency>30</odom_publish_frequency>
       <topic>/cmd_vel</topic>
       <odom_topic>/odom</odom_topic>
-      <tf_topic>/tf</tf_topic>
+      <tf_topic>/odom_tf</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
       <max_linear_acceleration>2.5</max_linear_acceleration>
@@ -424,36 +479,45 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>fork_lift_joint</joint_name>
       <topic>/fork_lift/cmd_pos</topic>
-      <p_gain>800.0</p_gain>
-      <i_gain>80.0</i_gain>
-      <d_gain>60.0</d_gain>
-      <i_max>40.0</i_max>
-      <i_min>-40.0</i_min>
-      <cmd_max>180.0</cmd_max>
-      <cmd_min>-180.0</cmd_min>
+      <p_gain>1800.0</p_gain>
+      <i_gain>250.0</i_gain>
+      <d_gain>100.0</d_gain>
+      <i_max>80.0</i_max>
+      <i_min>-80.0</i_min>
+      <cmd_max>260.0</cmd_max>
+      <cmd_min>-260.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>left_fork_joint</joint_name>
       <topic>/fork_clamp/cmd_pos</topic>
-      <p_gain>1000.0</p_gain>
+      <p_gain>1200.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>40.0</d_gain>
-      <cmd_max>60.0</cmd_max>
-      <cmd_min>-60.0</cmd_min>
+      <d_gain>50.0</d_gain>
+      <cmd_max>80.0</cmd_max>
+      <cmd_min>-80.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>right_fork_joint</joint_name>
       <topic>/fork_clamp/cmd_pos</topic>
-      <p_gain>1000.0</p_gain>
+      <p_gain>1200.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>40.0</d_gain>
-      <cmd_max>60.0</cmd_max>
-      <cmd_min>-60.0</cmd_min>
+      <d_gain>50.0</d_gain>
+      <cmd_max>80.0</cmd_max>
+      <cmd_min>-80.0</cmd_min>
       <initial_position>0.0</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/robot_pose</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <dimensions>3</dimensions>
     </plugin>
   </gazebo>
 

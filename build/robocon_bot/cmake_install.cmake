@@ -50,6 +50,14 @@ if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/robocon_bot" TYPE PROGRAM RENAME "keyboard_teleop" FILES "/home/om/Desktop/ROBOCON/src/robocon_bot/scripts/keyboard_teleop.py")
 endif()
 
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/robocon_bot" TYPE PROGRAM RENAME "auto_earth_transfer" FILES "/home/om/Desktop/ROBOCON/src/robocon_bot/scripts/auto_earth_transfer.py")
+endif()
+
+if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/robocon_bot" TYPE PROGRAM RENAME "auto_builder" FILES "/home/om/Desktop/ROBOCON/src/robocon_bot/scripts/auto_builder.py")
+endif()
+
 if(CMAKE_INSTALL_COMPONENT)
   set(CMAKE_INSTALL_MANIFEST "install_manifest_${CMAKE_INSTALL_COMPONENT}.txt")
 else()
