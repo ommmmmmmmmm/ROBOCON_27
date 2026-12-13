@@ -1,1 +1,0 @@
-/home/om/Desktop/ROBOCON/build/robocon_bot/ament_cmake_environment_hooks/local_setup.bash

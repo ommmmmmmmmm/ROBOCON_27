@@ -1,3 +1,0 @@
-/home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/keyboard_teleop
-/home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/auto_earth_transfer
-/home/om/Desktop/ROBOCON/install/robocon_bot/lib/robocon_bot/auto_builder

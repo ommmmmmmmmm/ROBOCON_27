@@ -1,1 +1,0 @@
-/home/om/Desktop/ROBOCON/src/robocon_bot/launch/sim.launch.py
