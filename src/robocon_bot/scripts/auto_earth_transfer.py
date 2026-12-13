@@ -78,7 +78,7 @@ class AutoEarthTransfer(Node):
 
         self.declare_parameter('team', 'auto')
         self.declare_parameter('num_stacks', 2)
-        self.declare_parameter('start_delay', 1.2)
+        self.declare_parameter('start_delay', 0.4)
         self.declare_parameter('wait_for_builder', True)
 
         self.team_param = str(self.get_parameter('team').value).lower()
@@ -181,8 +181,8 @@ class AutoEarthTransfer(Node):
         self.cmd_pub.publish(msg)
 
     def _publish_forks(self) -> None:
-        # Smooth slew rate (~0.55 m/s) to raise/lower stacked blocks crisply without jerking
-        max_step = 0.55 * self.dt
+        # Smooth slew rate (~0.60 m/s, matching URDF joint velocity limit) to raise/lower crisply
+        max_step = 0.60 * self.dt
         diff = self.target_lift - self.cmd_lift
         if abs(diff) <= max_step:
             self.cmd_lift = self.target_lift
@@ -231,7 +231,7 @@ class AutoEarthTransfer(Node):
         plan: list[Step] = []
 
         # Initial settle & fork reset (give Builder Robot a short head start in corridor)
-        init_wait = max(self.start_delay, 4.0) if self.wait_for_builder else self.start_delay
+        init_wait = max(self.start_delay, 1.4) if self.wait_for_builder else self.start_delay
         plan.append(Step(
             kind='forks',
             label=f'Initialize forks for {team_name} mission',
@@ -247,7 +247,7 @@ class AutoEarthTransfer(Node):
                 label='Exit Start Zone to outer corridor',
                 x=s * 4.92,
                 y=-4.10,
-                speed=1.10,
+                speed=1.50,
                 tol=0.14,
             ))
             plan.append(Step(
@@ -255,7 +255,7 @@ class AutoEarthTransfer(Node):
                 label='Drive North along outer corridor',
                 x=s * 4.92,
                 y=self.NORTH_LANE_Y,
-                speed=1.50,
+                speed=1.85,
                 tol=0.15,
             ))
 
@@ -273,7 +273,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Move to Storage transit point',
                 x=stage_x,
                 y=self.NORTH_LANE_Y,
-                speed=1.25,
+                speed=1.65,
                 tol=0.10,
             ))
             plan.append(Step(
@@ -281,7 +281,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Align outside Storage Row 0',
                 x=stage_x,
                 y=block_y,
-                speed=0.85,
+                speed=1.20,
                 tol=0.05,
             ))
             plan.append(Step(
@@ -289,7 +289,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Pre-set forks for stack approach',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_APPROACH,
-                wait_sec=0.35,
+                wait_sec=0.18,
             ))
             plan.append(Step(
                 kind='turn',
@@ -305,7 +305,7 @@ class AutoEarthTransfer(Node):
                 x=engage_x,
                 y=block_y,
                 yaw=pick_yaw,
-                speed=0.35,
+                speed=0.45,
                 tol=0.018,
                 reverse=False,
             ))
@@ -314,7 +314,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Clamp both stacked Earth Blocks',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.50,
+                wait_sec=0.35,
                 carrying=True,
             ))
             plan.append(Step(
@@ -322,7 +322,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Lift 2-block stack to carry height ({self.LIFT_CARRY:.2f} m)',
                 lift=self.LIFT_CARRY,
                 clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.55,
+                wait_sec=0.35,
                 carrying=True,
             ))
 
@@ -333,7 +333,7 @@ class AutoEarthTransfer(Node):
                 x=stage_x,
                 y=block_y,
                 yaw=pick_yaw,
-                speed=0.55,
+                speed=0.75,
                 tol=0.05,
                 reverse=True,
                 carrying=True,
@@ -345,7 +345,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Carry stack to North transit lane',
                 x=stage_x,
                 y=self.NORTH_LANE_Y,
-                speed=0.80,
+                speed=1.10,
                 tol=0.08,
                 carrying=True,
             ))
@@ -354,7 +354,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Align with Ramp lane x={drop_x:.2f}',
                 x=drop_x,
                 y=self.NORTH_LANE_Y,
-                speed=0.75,
+                speed=1.05,
                 tol=0.04,
                 carrying=True,
             ))
@@ -381,7 +381,7 @@ class AutoEarthTransfer(Node):
                 x=drop_x,
                 y=place_y,
                 yaw=ramp_yaw,
-                speed=0.72,
+                speed=0.95,
                 tol=0.020,
                 reverse=False,
                 carrying=True,
@@ -393,7 +393,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Lower 2-block stack onto Transfer Area',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.55,
+                wait_sec=0.35,
                 carrying=True,
             ))
             plan.append(Step(
@@ -401,7 +401,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Release forks from stacked Earth Blocks',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.45,
+                wait_sec=0.25,
             ))
 
             # 7. Back straight off stack, raise forks for ramp clearance, and reverse down Ramp
@@ -411,7 +411,7 @@ class AutoEarthTransfer(Node):
                 x=drop_x,
                 y=place_y + 0.45,
                 yaw=ramp_yaw,
-                speed=0.35,
+                speed=0.55,
                 tol=0.04,
                 reverse=True,
             ))
@@ -420,7 +420,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Raise forks clear of ramp slope',
                 lift=self.LIFT_CARRY,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.40,
+                wait_sec=0.32,
             ))
             plan.append(Step(
                 kind='line',
@@ -428,7 +428,7 @@ class AutoEarthTransfer(Node):
                 x=drop_x,
                 y=self.NORTH_LANE_Y,
                 yaw=ramp_yaw,
-                speed=0.90,
+                speed=1.35,
                 tol=0.08,
                 reverse=True,
             ))
@@ -521,19 +521,19 @@ class AutoEarthTransfer(Node):
 
         if step.kind == 'turn':
             err = wrap_angle(step.yaw - self.yaw)
-            max_wz = 1.20 if step.carrying else 1.85
+            max_wz = 1.65 if step.carrying else 2.40
             if abs(err) <= step.tol:
                 self._publish_cmd(0.0, 0.0)
                 if self.settle_start_time is None:
                     self.settle_start_time = now
-                elif now - self.settle_start_time >= 0.12:
+                elif now - self.settle_start_time >= 0.06:
                     self._advance()
                 return
 
             self.settle_start_time = None
-            wz = clamp(2.6 * err, -max_wz, max_wz)
-            if abs(wz) < 0.22:
-                wz = math.copysign(0.22, err)
+            wz = clamp(3.2 * err, -max_wz, max_wz)
+            if abs(wz) < 0.28:
+                wz = math.copysign(0.28, err)
             self._publish_cmd(0.0, wz)
             return
 
@@ -548,18 +548,18 @@ class AutoEarthTransfer(Node):
 
             target_yaw = math.atan2(dy, dx)
             yaw_err = wrap_angle(target_yaw - self.yaw)
-            max_wz = 1.20 if step.carrying else 1.85
+            max_wz = 1.65 if step.carrying else 2.40
 
             if abs(yaw_err) > 0.35:
                 # Rotate in place before driving to keep path tight and collision-free
-                wz = clamp(2.6 * yaw_err, -max_wz, max_wz)
-                if abs(wz) < 0.24:
-                    wz = math.copysign(0.24, yaw_err)
+                wz = clamp(3.2 * yaw_err, -max_wz, max_wz)
+                if abs(wz) < 0.28:
+                    wz = math.copysign(0.28, yaw_err)
                 self._publish_cmd(0.0, wz)
                 return
 
-            vx = clamp(1.8 * dist, 0.18, step.speed) * max(0.0, math.cos(yaw_err))
-            wz = clamp(2.8 * yaw_err, -max_wz, max_wz)
+            vx = clamp(2.2 * dist, 0.24, step.speed) * max(0.0, math.cos(yaw_err))
+            wz = clamp(3.0 * yaw_err, -max_wz, max_wz)
             self._publish_cmd(vx, wz)
             return
 
@@ -579,7 +579,7 @@ class AutoEarthTransfer(Node):
                 self._publish_cmd(0.0, 0.0)
                 if self.settle_start_time is None:
                     self.settle_start_time = now
-                elif now - self.settle_start_time >= 0.12:
+                elif now - self.settle_start_time >= 0.06:
                     self._advance()
                 return
 
@@ -588,10 +588,11 @@ class AutoEarthTransfer(Node):
             desired_yaw = wrap_angle(step.yaw - lat_angle if step.reverse else step.yaw + lat_angle)
             yaw_err = wrap_angle(desired_yaw - self.yaw)
 
-            max_wz = 0.85 if step.carrying else 1.20
+            max_wz = 1.05 if step.carrying else 1.50
             wz = clamp(3.0 * yaw_err, -max_wz, max_wz)
 
-            mag = clamp(2.0 * abs(along_err), 0.12, step.speed)
+            min_spd = 0.12 if step.tol <= 0.025 else 0.18
+            mag = clamp(2.5 * abs(along_err), min_spd, step.speed)
             vx = -mag if step.reverse else mag
             self._publish_cmd(vx, wz)
             return

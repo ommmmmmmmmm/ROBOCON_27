@@ -99,7 +99,7 @@ class AutoBuilder(Node):
 
         self.declare_parameter('team', 'auto')
         self.declare_parameter('num_stacks', 2)
-        self.declare_parameter('start_delay', 1.0)
+        self.declare_parameter('start_delay', 0.25)
 
         self.team_param = str(self.get_parameter('team').value).lower()
         self.num_stacks = int(clamp(int(self.get_parameter('num_stacks').value), 1, 4))
@@ -140,6 +140,7 @@ class AutoBuilder(Node):
         self.tr_clear_of_transfer = False
         self.available_stacks: list[dict] = []
         self.handled_stack_ids: set[int] = set()
+        self.occupied_spots: set[tuple[float, float]] = set()
         self.stacks_placed = 0
 
         # Mission queue
@@ -277,9 +278,9 @@ class AutoBuilder(Node):
                 return target
             return current + (step if diff > 0.0 else -step)
 
-        self.cmd_lift = slew(self.cmd_lift, self.target_lift, 0.55)
-        self.cmd_inner_slide = slew(self.cmd_inner_slide, self.target_inner_slide, 0.28)
-        self.cmd_inner_lift = slew(self.cmd_inner_lift, self.target_inner_lift, 0.28)
+        self.cmd_lift = slew(self.cmd_lift, self.target_lift, 0.60)
+        self.cmd_inner_slide = slew(self.cmd_inner_slide, self.target_inner_slide, 0.50)
+        self.cmd_inner_lift = slew(self.cmd_inner_lift, self.target_inner_lift, 0.45)
 
         m = Float64()
         m.data = float(self.cmd_lift)
@@ -378,7 +379,7 @@ class AutoBuilder(Node):
                 label='[BR] Drive North along inner corridor lane toward Ramp',
                 x=s * 4.35,
                 y=3.48,
-                speed=1.35,
+                speed=1.65,
                 tol=0.14,
             ),
             Step(
@@ -386,7 +387,7 @@ class AutoBuilder(Node):
                 label='[BR] Align with center of Ramp',
                 x=s * 3.50,
                 y=3.48,
-                speed=0.85,
+                speed=1.15,
                 tol=0.05,
             ),
             Step(
@@ -401,7 +402,7 @@ class AutoBuilder(Node):
                 x=s * 3.50,
                 y=-1.35,
                 yaw=ramp_yaw,
-                speed=0.75,
+                speed=1.05,
                 tol=0.04,
             ),
             Step(
@@ -416,7 +417,7 @@ class AutoBuilder(Node):
                 x=s * 2.26,
                 y=-1.38,
                 yaw=face_l1_yaw,
-                speed=0.55,
+                speed=0.80,
                 tol=0.05,
             ),
             Step(
@@ -435,6 +436,32 @@ class AutoBuilder(Node):
         self.startup_planned = True
         self._start_current_step()
 
+    def _select_building_spot(self, order: int, go_to_l2: bool, s: float) -> tuple[float, float]:
+        """Return an unoccupied Building Spot for this stack so two stacks never share a spot."""
+        if go_to_l2:
+            candidates = [
+                (-s * 1.25, -1.25),
+                (-s * 1.25, 1.25),
+                (s * 1.25, -1.25),
+                (s * 1.25, 1.25),
+            ]
+            preferred = (-s * 1.25, -1.25 if order == 1 else 1.25)
+        else:
+            candidates = [
+                (s * 2.68, -2.68),
+                (s * 2.68, 2.68),
+                (0.0, -2.68),
+                (0.0, 2.68),
+            ]
+            preferred = (s * 2.68, -2.68 if order == 0 else 2.68)
+
+        ordered = [preferred] + [c for c in candidates if c != preferred]
+        for cx, cy in ordered:
+            key = (round(cx, 2), round(cy, 2))
+            if key not in self.occupied_spots:
+                return cx, cy
+        raise RuntimeError(f'No free Building Spots remaining on {"L2" if go_to_l2 else "L1"}!')
+
     def _plan_stack_delivery(self, stack: dict) -> None:
         """Build pickup + placement plan for a delivered Transfer Area stack."""
         s = self.team_sign
@@ -452,6 +479,8 @@ class AutoBuilder(Node):
         #   4th picked stack -> L2 Back Building Spot (spot_l2_nw / l2_ne, z=0.90 m)
         order = self.stacks_placed
         go_to_l2 = (order % 2 == 1)
+        spot_x, spot_y = self._select_building_spot(order, go_to_l2, s)
+        self.occupied_spots.add((round(spot_x, 2), round(spot_y, 2)))
 
         plan: list[Step] = []
         plan.append(Step(kind='set_busy', label=f'[BR Stack {sid}] Reserve Transfer Area', flag_value=True))
@@ -461,7 +490,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Align on L1 with stack y={sy:.2f}',
                 x=wait_x,
                 y=sy,
-                speed=0.55,
+                speed=0.80,
                 tol=0.10,
             ))
         plan.append(Step(
@@ -475,7 +504,7 @@ class AutoBuilder(Node):
             label=f'[BR Stack {sid}] Lower & open dual-tier forks wide (474 mm)',
             lift=self.LIFT_FLOOR,
             clamp_pos=self.CLAMP_OPEN,
-            wait_sec=0.45,
+            wait_sec=0.25,
         ))
         plan.append(Step(
             kind='line',
@@ -483,7 +512,7 @@ class AutoBuilder(Node):
             x=engage_x,
             y=sy,
             yaw=face_transfer_yaw,
-            speed=0.24,
+            speed=0.34,
             tol=0.018,
         ))
         plan.append(Step(
@@ -491,7 +520,7 @@ class AutoBuilder(Node):
             label=f'[BR Stack {sid}] Clamp both stacked Earth Blocks',
             lift=self.LIFT_FLOOR,
             clamp_pos=self.CLAMP_EARTH,
-            wait_sec=0.65,
+            wait_sec=0.40,
             carrying=True,
         ))
 
@@ -502,7 +531,7 @@ class AutoBuilder(Node):
             label=f'[BR Stack {sid}] Lift stack to {lift_h:.2f} m',
             lift=lift_h,
             clamp_pos=self.CLAMP_EARTH,
-            wait_sec=0.95 if go_to_l2 else 0.70,
+            wait_sec=0.65 if go_to_l2 else 0.38,
             carrying=True,
         ))
         plan.append(Step(
@@ -511,7 +540,7 @@ class AutoBuilder(Node):
             x=wait_x,
             y=sy,
             yaw=face_transfer_yaw,
-            speed=0.45,
+            speed=0.65,
             tol=0.05,
             reverse=True,
             carrying=True,
@@ -520,10 +549,8 @@ class AutoBuilder(Node):
 
         if not go_to_l2:
             # Place on Level 1 green Building Spot (500 x 500 mm)
-            spot_y = -2.68 if order == 0 else 2.68
-            spot_x = s * 2.68
             stage_x = s * 2.02
-            stage_y = -2.02 if order == 0 else 2.02
+            stage_y = -2.02 if spot_y < 0.0 else 2.02
             diag_yaw = math.atan2(spot_y - stage_y, spot_x - stage_x)
             place_x = spot_x - math.cos(diag_yaw) * self.GRIP_OFFSET
             place_y = spot_y - math.sin(diag_yaw) * self.GRIP_OFFSET
@@ -533,7 +560,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Carry stack to L1 Building Spot approach',
                 x=stage_x,
                 y=stage_y,
-                speed=0.70,
+                speed=1.00,
                 tol=0.09,
                 carrying=True,
             ))
@@ -550,7 +577,7 @@ class AutoBuilder(Node):
                 x=place_x,
                 y=place_y,
                 yaw=diag_yaw,
-                speed=0.30,
+                speed=0.40,
                 tol=0.020,
                 carrying=True,
             ))
@@ -559,7 +586,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Lower stack onto L1 Building Spot (z=0.60 m)',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.60,
+                wait_sec=0.38,
                 carrying=True,
             ))
             plan.append(Step(
@@ -567,7 +594,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Release forks on L1 Building Spot',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.45,
+                wait_sec=0.25,
             ))
             plan.append(Step(
                 kind='line',
@@ -575,7 +602,7 @@ class AutoBuilder(Node):
                 x=stage_x,
                 y=stage_y,
                 yaw=diag_yaw,
-                speed=0.35,
+                speed=0.55,
                 tol=0.05,
                 reverse=True,
             ))
@@ -584,7 +611,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Return to L1 waiting spot beside Transfer Area',
                 x=wait_x,
                 y=-1.38,
-                speed=0.65,
+                speed=0.95,
                 tol=0.08,
             ))
             plan.append(Step(
@@ -595,9 +622,7 @@ class AutoBuilder(Node):
             ))
         else:
             # Climb 300 mm step onto Level 2 (z = 0.90 m) using Dual-Chassis (0 deg pitch!)
-            climb_y = -0.72 if order == 1 else 0.72
-            spot_x = -s * 1.25
-            spot_y = -1.25 if order == 1 else 1.25
+            climb_y = -0.72 if spot_y < 0.0 else 0.72
             climb_yaw = 0.0 if s < 0.0 else math.pi
             l2_wall_x = s * 1.50
             l2_stage_x = s * 2.22
@@ -620,7 +645,7 @@ class AutoBuilder(Node):
                 x=l2_stage_x,
                 y=climb_y,
                 yaw=math.pi / 2.0,
-                speed=0.45,
+                speed=0.75,
                 tol=0.04,
                 carrying=True,
             ))
@@ -646,7 +671,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Drive closed-loop across Level 2 to ({l2_approach_x:.2f}, {climb_y:.2f})',
                 x=l2_approach_x,
                 y=climb_y,
-                speed=0.50,
+                speed=0.85,
                 tol=0.05,
                 carrying=True,
             ))
@@ -663,7 +688,7 @@ class AutoBuilder(Node):
                 x=place_x,
                 y=place_y,
                 yaw=diag_yaw,
-                speed=0.25,
+                speed=0.35,
                 tol=0.020,
                 carrying=True,
             ))
@@ -672,7 +697,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Lower stack onto Level 2 Building Spot (z=0.90 m)',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.80,
+                wait_sec=0.50,
                 carrying=True,
             ))
             plan.append(Step(
@@ -680,7 +705,7 @@ class AutoBuilder(Node):
                 label=f'[BR Stack {sid}] Release forks on Level 2 Building Spot',
                 lift=self.LIFT_FLOOR,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.45,
+                wait_sec=0.25,
             ))
             plan.append(Step(
                 kind='line',
@@ -688,7 +713,7 @@ class AutoBuilder(Node):
                 x=place_x - math.cos(diag_yaw) * 0.36,
                 y=place_y - math.sin(diag_yaw) * 0.36,
                 yaw=diag_yaw,
-                speed=0.28,
+                speed=0.45,
                 tol=0.04,
                 reverse=True,
             ))
@@ -807,19 +832,19 @@ class AutoBuilder(Node):
 
         if step.kind == 'turn':
             err = wrap_angle(step.yaw - self.yaw)
-            max_wz = 1.25 if step.carrying else 1.65
+            max_wz = 1.60 if step.carrying else 2.40
             if abs(err) <= step.tol:
                 self._publish_cmd(0.0, 0.0)
                 if self.settle_start_time is None:
                     self.settle_start_time = now
-                elif now - self.settle_start_time >= 0.14:
+                elif now - self.settle_start_time >= 0.06:
                     self._advance()
                 return
 
             self.settle_start_time = None
-            wz = clamp(2.6 * err, -max_wz, max_wz)
-            if abs(wz) < 0.35:
-                wz = math.copysign(0.35, err)
+            wz = clamp(3.2 * err, -max_wz, max_wz)
+            if abs(wz) < 0.38:
+                wz = math.copysign(0.38, err)
             self._publish_cmd(0.0, wz)
             return
 
@@ -834,17 +859,17 @@ class AutoBuilder(Node):
 
             target_yaw = math.atan2(dy, dx)
             yaw_err = wrap_angle(target_yaw - self.yaw)
-            max_wz = 1.25 if step.carrying else 1.65
+            max_wz = 1.60 if step.carrying else 2.40
 
             if abs(yaw_err) > 0.35:
-                wz = clamp(2.6 * yaw_err, -max_wz, max_wz)
-                if abs(wz) < 0.35:
-                    wz = math.copysign(0.35, yaw_err)
+                wz = clamp(3.2 * yaw_err, -max_wz, max_wz)
+                if abs(wz) < 0.38:
+                    wz = math.copysign(0.38, yaw_err)
                 self._publish_cmd(0.0, wz)
                 return
 
-            vx = clamp(1.6 * dist, 0.20, step.speed) * max(0.0, math.cos(yaw_err))
-            wz = clamp(2.6 * yaw_err, -max_wz, max_wz)
+            vx = clamp(2.2 * dist, 0.25, step.speed) * max(0.0, math.cos(yaw_err))
+            wz = clamp(3.0 * yaw_err, -max_wz, max_wz)
             self._publish_cmd(vx, wz)
             return
 
@@ -864,7 +889,7 @@ class AutoBuilder(Node):
                 self._publish_cmd(0.0, 0.0)
                 if self.settle_start_time is None:
                     self.settle_start_time = now
-                elif now - self.settle_start_time >= 0.14:
+                elif now - self.settle_start_time >= 0.06:
                     self._advance()
                 return
 
@@ -873,9 +898,10 @@ class AutoBuilder(Node):
             desired_yaw = wrap_angle(step.yaw - lat_angle if step.reverse else step.yaw + lat_angle)
             yaw_err = wrap_angle(desired_yaw - self.yaw)
 
-            max_wz = 0.80 if step.carrying else 1.10
-            wz = clamp(2.8 * yaw_err, -max_wz, max_wz)
-            mag = clamp(1.8 * abs(along_err), 0.12, step.speed)
+            max_wz = 1.05 if step.carrying else 1.40
+            wz = clamp(3.0 * yaw_err, -max_wz, max_wz)
+            min_spd = 0.12 if step.tol <= 0.025 else 0.18
+            mag = clamp(2.4 * abs(along_err), min_spd, step.speed)
             vx = -mag if step.reverse else mag
             self._publish_cmd(vx, wz)
             return
@@ -896,7 +922,7 @@ class AutoBuilder(Node):
 
             if self.climb_phase == 'approach':
                 # Drive until Outer Front Wheels are 3 cm before the 300 mm L2 wall (past_wall = -0.305)
-                self._publish_cmd(0.24, wz)
+                self._publish_cmd(0.30, wz)
                 if past_wall >= -0.305:
                     self._publish_cmd(0.0, 0.0)
                     self.target_inner_lift = self.INNER_LIFT_JACK
@@ -912,7 +938,7 @@ class AutoBuilder(Node):
                 if (
                     abs(self.cmd_inner_lift - self.INNER_LIFT_JACK) <= 0.002
                     and self.z >= 0.912
-                    and phase_elapsed >= 0.30
+                    and phase_elapsed >= 0.15
                 ):
                     self.target_inner_slide = self.INNER_SLIDE_FRONT
                     self.climb_phase = 'slide_front'
@@ -928,7 +954,7 @@ class AutoBuilder(Node):
                 if (
                     abs(self.cmd_inner_slide - self.INNER_SLIDE_FRONT) <= 0.002
                     and abs(self.actual_inner_slide - self.INNER_SLIDE_FRONT) <= 0.020
-                    and phase_elapsed >= 0.30
+                    and phase_elapsed >= 0.15
                 ):
                     self.target_inner_lift = self.INNER_LIFT_BRIDGE
                     self.climb_phase = 'touch_front'
@@ -940,7 +966,7 @@ class AutoBuilder(Node):
 
             if self.climb_phase == 'touch_front':
                 self._publish_cmd(0.0, 0.0)
-                if abs(self.cmd_inner_lift - self.INNER_LIFT_BRIDGE) <= 0.002 and phase_elapsed >= 0.35:
+                if abs(self.cmd_inner_lift - self.INNER_LIFT_BRIDGE) <= 0.002 and phase_elapsed >= 0.20:
                     self.target_inner_slide = self.INNER_SLIDE_FULL
                     self.climb_phase = 'slide_full'
                     self.phase_enter_time = now
@@ -952,11 +978,11 @@ class AutoBuilder(Node):
             if self.climb_phase == 'slide_full':
                 # Gently roll Outer Wheels forward synced with Inner Slide pushing from L1
                 still_sliding = abs(self.cmd_inner_slide - self.INNER_SLIDE_FULL) > 0.002
-                self._publish_cmd(0.18 if still_sliding else 0.0, 0.0)
+                self._publish_cmd(0.32 if still_sliding else 0.0, 0.0)
                 if (
                     not still_sliding
                     and abs(self.actual_inner_slide - self.INNER_SLIDE_FULL) <= 0.025
-                    and phase_elapsed >= 0.35
+                    and phase_elapsed >= 0.20
                 ):
                     self._publish_cmd(0.0, 0.0)
                     self.target_inner_lift = self.INNER_LIFT_STOWED
@@ -972,7 +998,7 @@ class AutoBuilder(Node):
                 if (
                     abs(self.cmd_inner_lift - self.INNER_LIFT_STOWED) <= 0.002
                     and abs(self.actual_inner_lift - self.INNER_LIFT_STOWED) <= 0.020
-                    and phase_elapsed >= 0.30
+                    and phase_elapsed >= 0.15
                 ):
                     self.target_inner_slide = self.INNER_SLIDE_HOME
                     self.climb_phase = 'retract_slide'
@@ -985,7 +1011,7 @@ class AutoBuilder(Node):
                 if (
                     abs(self.cmd_inner_slide - self.INNER_SLIDE_HOME) <= 0.002
                     and abs(self.actual_inner_slide - self.INNER_SLIDE_HOME) <= 0.020
-                    and phase_elapsed >= 0.25
+                    and phase_elapsed >= 0.12
                 ):
                     self.get_logger().info(
                         f'[BR Dual-Chassis] Level 2 climb complete! '
