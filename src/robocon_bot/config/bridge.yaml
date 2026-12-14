@@ -46,6 +46,42 @@
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
 
+- ros_topic_name: "/tr/scan"
+  gz_topic_name: "/tr/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/grip_lower"
+  gz_topic_name: "/tr/grip_lower"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/grip_upper"
+  gz_topic_name: "/tr/grip_upper"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/camera/image_raw"
+  gz_topic_name: "/tr/camera/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/camera/camera_info"
+  gz_topic_name: "/tr/camera/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/imu"
+  gz_topic_name: "/tr/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
 # ==================== Builder Robot (BR) ====================
 
 - ros_topic_name: "/builder/cmd_vel"
@@ -118,4 +154,16 @@
   gz_topic_name: "/builder/camera/camera_info"
   ros_type_name: "sensor_msgs/msg/CameraInfo"
   gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/grip_lower"
+  gz_topic_name: "/builder/grip_lower"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/grip_upper"
+  gz_topic_name: "/builder/grip_upper"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
   direction: GZ_TO_ROS

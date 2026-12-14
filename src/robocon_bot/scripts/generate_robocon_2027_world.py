@@ -446,13 +446,13 @@ def build_world() -> str:
     </plugin>
 
     <scene>
-      <ambient>0.60 0.60 0.60 1</ambient>
+      <ambient>0.65 0.65 0.65 1</ambient>
       <background>0.78 0.85 0.92 1</background>
-      <shadows>true</shadows>
+      <shadows>false</shadows>
     </scene>
 
     <light type="directional" name="sun">
-      <cast_shadows>true</cast_shadows>
+      <cast_shadows>false</cast_shadows>
       <pose>0 0 12 0 0 0</pose>
       <diffuse>0.90 0.90 0.90 1</diffuse>
       <specular>0.25 0.25 0.25 1</specular>

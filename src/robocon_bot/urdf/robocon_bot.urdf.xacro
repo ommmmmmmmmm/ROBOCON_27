@@ -49,6 +49,9 @@
   <material name="fork_yellow">
     <color rgba="0.95 0.72 0.12 1.0"/>
   </material>
+  <material name="sensor_red">
+    <color rgba="0.85 0.18 0.18 1.0"/>
+  </material>
 
   <!-- Ground projection frame -->
   <link name="base_footprint"/>
@@ -102,8 +105,8 @@
       </geometry>
     </collision>
     <inertial>
-      <mass value="3.5"/>
-      <inertia ixx="0.022" ixy="0.0" ixz="0.0" iyy="0.006" iyz="0.0" izz="0.024"/>
+      <mass value="5.2"/>
+      <inertia ixx="0.032" ixy="0.0" ixz="0.0" iyy="0.009" iyz="0.0" izz="0.036"/>
     </inertial>
   </link>
 
@@ -198,7 +201,7 @@
     <child link="fork_carriage_link"/>
     <origin xyz="${mast_x + 0.032} 0 -0.045" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="0.0" upper="0.80" effort="250.0" velocity="0.6"/>
+    <limit lower="0.0" upper="0.80" effort="320.0" velocity="1.05"/>
     <dynamics damping="5.0" friction="0.2"/>
   </joint>
 
@@ -290,15 +293,15 @@
       <child link="${prefix}_fork_link"/>
       <origin xyz="0.012 ${y_sign * fork_open_y} 0.020" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
-      <limit lower="0.0" upper="0.13" effort="120.0" velocity="0.4"/>
+      <limit lower="0.0" upper="0.13" effort="200.0" velocity="0.75"/>
       <dynamics damping="3.0" friction="0.1"/>
     </joint>
 
     <gazebo reference="${prefix}_fork_link">
-      <mu1>2.0</mu1>
-      <mu2>2.0</mu2>
-      <kp>500000.0</kp>
-      <kd>50.0</kd>
+      <mu1>2.8</mu1>
+      <mu2>2.8</mu2>
+      <kp>600000.0</kp>
+      <kd>60.0</kd>
       <material>
         <ambient>0.95 0.72 0.12 1</ambient>
         <diffuse>0.95 0.72 0.12 1</diffuse>
@@ -310,8 +313,8 @@
   <xacro:fork_arm prefix="left" y_sign="1"/>
   <xacro:fork_arm prefix="right" y_sign="-1"/>
 
-  <!-- Drive wheel macro -->
-  <xacro:macro name="drive_wheel" params="prefix y_offset">
+  <!-- Drive wheel + rotary quadrature encoder macro -->
+  <xacro:macro name="drive_wheel" params="prefix y_offset y_sign">
     <link name="${prefix}_wheel_link">
       <visual>
         <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
@@ -319,6 +322,14 @@
           <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
         </geometry>
         <material name="wheel_dark"/>
+      </visual>
+      <!-- Rotating optical encoder codewheel ring on inner face -->
+      <visual>
+        <origin xyz="0 ${-y_sign * (wheel_width / 2.0 + 0.002)} 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius * 0.42}" length="0.004"/>
+        </geometry>
+        <material name="fork_yellow"/>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
@@ -346,9 +357,33 @@
       <dynamics damping="0.1" friction="0.05"/>
     </joint>
 
+    <!-- Stationary quadrature encoder sensor housing on axle -->
+    <link name="${prefix}_wheel_encoder_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="0.022" length="0.016"/></geometry>
+        <material name="metal_silver"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0.018" rpy="0 0 0"/>
+        <geometry><box size="0.018 0.014 0.012"/></geometry>
+        <material name="sensor_red"/>
+      </visual>
+      <inertial>
+        <mass value="0.03"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_encoder_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_encoder_link"/>
+      <origin xyz="${wheel_x} ${y_offset - y_sign * (wheel_width / 2.0 + 0.012)} ${wheel_z}" rpy="0 0 0"/>
+    </joint>
+
     <gazebo reference="${prefix}_wheel_link">
-      <mu1>1.2</mu1>
-      <mu2>1.2</mu2>
+      <mu1>1.8</mu1>
+      <mu2>1.8</mu2>
       <kp>1000000.0</kp>
       <kd>100.0</kd>
       <material>
@@ -359,8 +394,8 @@
     </gazebo>
   </xacro:macro>
 
-  <xacro:drive_wheel prefix="left" y_offset="${wheel_separation / 2.0}"/>
-  <xacro:drive_wheel prefix="right" y_offset="${-wheel_separation / 2.0}"/>
+  <xacro:drive_wheel prefix="left" y_offset="${wheel_separation / 2.0}" y_sign="1"/>
+  <xacro:drive_wheel prefix="right" y_offset="${-wheel_separation / 2.0}" y_sign="-1"/>
 
   <!-- Low-friction caster macro -->
   <xacro:macro name="caster_wheel" params="prefix x_offset y_offset z_clearance:=0.0">
@@ -444,6 +479,262 @@
     </material>
   </gazebo>
 
+  <!-- ==================== TRANSPORTER SENSORS ==================== -->
+  <!-- 1. 360-degree 2D LiDAR turret on chassis pedestal (clears lowered backrest, scans blocks & arena) -->
+  <link name="tr_lidar_link">
+    <!-- Vertical support pedestal connecting to base_link top deck -->
+    <visual>
+      <origin xyz="0 0 -0.235" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.016" length="0.41"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <!-- Turret base -->
+    <visual>
+      <origin xyz="0 0 -0.022" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.044"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <!-- Red rotating LiDAR dome -->
+    <visual>
+      <origin xyz="0 0 0.010" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.034" length="0.024"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.18"/>
+      <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+    </inertial>
+  </link>
+
+  <joint name="tr_lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tr_lidar_link"/>
+    <origin xyz="-0.02 0 0.50" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="tr_lidar_link">
+    <sensor name="tr_lidar" type="gpu_lidar">
+      <pose>0 0 0.012 0 0 0</pose>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>5</update_rate>
+      <topic>/tr/scan</topic>
+      <gz_frame_id>tr_lidar_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>90</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.18</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.006</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- 2. Front RGB Camera bolted cleanly on top of the mast crossbar -->
+  <link name="tr_camera_link">
+    <!-- Mounting bracket stem onto mast crossbar -->
+    <visual>
+      <origin xyz="-0.010 0 -0.022" rpy="0 -0.45 0"/>
+      <geometry><box size="0.024 0.040 0.028"/></geometry>
+      <material name="metal_silver"/>
+    </visual>
+    <!-- Camera body -->
+    <visual>
+      <geometry><box size="0.038 0.076 0.036"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <!-- Front lens barrel -->
+    <visual>
+      <origin xyz="0.021 0 0" rpy="0 ${pi / 2.0} 0"/>
+      <geometry><cylinder radius="0.013" length="0.012"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.09"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="tr_camera_joint" type="fixed">
+    <parent link="mast_link"/>
+    <child link="tr_camera_link"/>
+    <origin xyz="0.015 0 ${mast_height + 0.020}" rpy="0 0.45 0"/>
+  </joint>
+
+  <link name="tr_camera_optical_link"/>
+  <joint name="tr_camera_optical_joint" type="fixed">
+    <parent link="tr_camera_link"/>
+    <child link="tr_camera_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi / 2.0} 0 ${-pi / 2.0}"/>
+  </joint>
+
+  <gazebo reference="tr_camera_link">
+    <sensor name="tr_camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>3</update_rate>
+      <topic>/tr/camera/image_raw</topic>
+      <gz_frame_id>tr_camera_optical_link</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.25</horizontal_fov>
+        <image>
+          <width>160</width>
+          <height>120</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.08</near>
+          <far>20.0</far>
+        </clip>
+        <camera_info_topic>/tr/camera/camera_info</camera_info_topic>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- 3. Dual-tier fork ToF proximity sensors (verify bottom & top Earth Block seating) -->
+  <link name="tr_lower_grip_link">
+    <visual>
+      <geometry><box size="0.016 0.032 0.020"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.03"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="tr_lower_grip_joint" type="fixed">
+    <parent link="fork_carriage_link"/>
+    <child link="tr_lower_grip_link"/>
+    <origin xyz="0.018 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="tr_lower_grip_link">
+    <sensor name="tr_lower_grip_tof" type="gpu_lidar">
+      <pose>0.010 0 0 0 0 0</pose>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>5</update_rate>
+      <topic>/tr/grip_lower</topic>
+      <gz_frame_id>tr_lower_grip_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>3</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.08</min_angle>
+            <max_angle>0.08</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.004</min>
+          <max>0.50</max>
+          <resolution>0.004</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <link name="tr_upper_grip_link">
+    <visual>
+      <geometry><box size="0.016 0.032 0.020"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.03"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="tr_upper_grip_joint" type="fixed">
+    <parent link="fork_carriage_link"/>
+    <child link="tr_upper_grip_link"/>
+    <origin xyz="0.018 0 ${upper_fork_z + 0.03}" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="tr_upper_grip_link">
+    <sensor name="tr_upper_grip_tof" type="gpu_lidar">
+      <pose>0.010 0 0 0 0 0</pose>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>5</update_rate>
+      <topic>/tr/grip_upper</topic>
+      <gz_frame_id>tr_upper_grip_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>3</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.08</min_angle>
+            <max_angle>0.08</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.004</min>
+          <max>0.50</max>
+          <resolution>0.004</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- 4. 6-axis IMU mounted visibly on chassis deck for ramp pitch & orientation feedback -->
+  <link name="tr_imu_link">
+    <visual>
+      <origin xyz="0 0 -0.008" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.050 0.006"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <visual>
+      <geometry><box size="0.040 0.040 0.018"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+    </inertial>
+  </link>
+
+  <joint name="tr_imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tr_imu_link"/>
+    <origin xyz="-0.08 0 ${chassis_height / 2.0 + 0.012}" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="tr_imu_link">
+    <sensor name="tr_imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/tr/imu</topic>
+      <gz_frame_id>tr_imu_link</gz_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
   <!-- Gazebo Harmonic plugins: DiffDrive, JointStatePublisher, and Forklift Controllers -->
   <gazebo>
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
@@ -457,14 +748,14 @@
       <tf_topic>/odom_tf</tf_topic>
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
-      <max_linear_acceleration>2.5</max_linear_acceleration>
-      <min_linear_acceleration>-2.5</min_linear_acceleration>
-      <max_angular_acceleration>4.0</max_angular_acceleration>
-      <min_angular_acceleration>-4.0</min_angular_acceleration>
-      <max_linear_velocity>2.0</max_linear_velocity>
-      <min_linear_velocity>-2.0</min_linear_velocity>
-      <max_angular_velocity>3.0</max_angular_velocity>
-      <min_angular_velocity>-3.0</min_angular_velocity>
+      <max_linear_acceleration>3.2</max_linear_acceleration>
+      <min_linear_acceleration>-3.2</min_linear_acceleration>
+      <max_angular_acceleration>5.5</max_angular_acceleration>
+      <min_angular_acceleration>-5.5</min_angular_acceleration>
+      <max_linear_velocity>2.8</max_linear_velocity>
+      <min_linear_velocity>-2.8</min_linear_velocity>
+      <max_angular_velocity>4.0</max_angular_velocity>
+      <min_angular_velocity>-4.0</min_angular_velocity>
     </plugin>
 
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
@@ -479,35 +770,35 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>fork_lift_joint</joint_name>
       <topic>/fork_lift/cmd_pos</topic>
-      <p_gain>1800.0</p_gain>
-      <i_gain>250.0</i_gain>
-      <d_gain>100.0</d_gain>
-      <i_max>80.0</i_max>
-      <i_min>-80.0</i_min>
-      <cmd_max>260.0</cmd_max>
-      <cmd_min>-260.0</cmd_min>
+      <p_gain>2600.0</p_gain>
+      <i_gain>300.0</i_gain>
+      <d_gain>140.0</d_gain>
+      <i_max>90.0</i_max>
+      <i_min>-90.0</i_min>
+      <cmd_max>320.0</cmd_max>
+      <cmd_min>-320.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>left_fork_joint</joint_name>
       <topic>/fork_clamp/cmd_pos</topic>
-      <p_gain>1200.0</p_gain>
+      <p_gain>2200.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>50.0</d_gain>
-      <cmd_max>80.0</cmd_max>
-      <cmd_min>-80.0</cmd_min>
+      <d_gain>90.0</d_gain>
+      <cmd_max>180.0</cmd_max>
+      <cmd_min>-180.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>right_fork_joint</joint_name>
       <topic>/fork_clamp/cmd_pos</topic>
-      <p_gain>1200.0</p_gain>
+      <p_gain>2200.0</p_gain>
       <i_gain>0.0</i_gain>
-      <d_gain>50.0</d_gain>
-      <cmd_max>80.0</cmd_max>
-      <cmd_min>-80.0</cmd_min>
+      <d_gain>90.0</d_gain>
+      <cmd_max>180.0</cmd_max>
+      <cmd_min>-180.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
