@@ -60,6 +60,11 @@ def generate_launch_description():
         default_value='auto',
         description='Team side for autonomous mode: auto, red, or blue.',
     )
+    speed_scale_arg = DeclareLaunchArgument(
+        'speed_scale',
+        default_value='2.5',
+        description='Speed multiplier for autonomous Mecanum controllers (0.5-6.0).',
+    )
 
     headless = LaunchConfiguration('headless')
     rviz_enabled = LaunchConfiguration('rviz')
@@ -76,6 +81,7 @@ def generate_launch_description():
     auto_enabled = LaunchConfiguration('auto')
     num_stacks = LaunchConfiguration('num_stacks')
     team = LaunchConfiguration('team')
+    speed_scale = LaunchConfiguration('speed_scale')
 
     tr_xacro_file = os.path.join(pkg_robocon_bot, 'urdf', 'robocon_bot.urdf.xacro')
     tr_description_xml = xacro.process_file(tr_xacro_file).toxml()
@@ -184,6 +190,7 @@ def generate_launch_description():
             'num_stacks': ParameterValue(num_stacks, value_type=int),
             'team': team,
             'wait_for_builder': ParameterValue(spawn_builder, value_type=bool),
+            'speed_scale': ParameterValue(speed_scale, value_type=float),
         }],
         condition=IfCondition(auto_enabled),
     )
@@ -198,6 +205,7 @@ def generate_launch_description():
             'use_sim_time': True,
             'num_stacks': ParameterValue(num_stacks, value_type=int),
             'team': team,
+            'speed_scale': ParameterValue(speed_scale, value_type=float),
         }],
         condition=IfCondition(auto_builder_cond),
     )
@@ -219,6 +227,7 @@ def generate_launch_description():
         auto_arg,
         num_stacks_arg,
         team_arg,
+        speed_scale_arg,
         gz_sim,
         robot_state_publisher,
         spawn_robot,

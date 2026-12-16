@@ -82,6 +82,30 @@
   gz_type_name: "gz.msgs.IMU"
   direction: GZ_TO_ROS
 
+- ros_topic_name: "/tr/contact/left_lower"
+  gz_topic_name: "/tr/contact/left_lower"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/contact/right_lower"
+  gz_topic_name: "/tr/contact/right_lower"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/contact/left_upper"
+  gz_topic_name: "/tr/contact/left_upper"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tr/contact/right_upper"
+  gz_topic_name: "/tr/contact/right_upper"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
 # ==================== Builder Robot (BR) ====================
 
 - ros_topic_name: "/builder/cmd_vel"
@@ -166,4 +190,28 @@
   gz_topic_name: "/builder/grip_upper"
   ros_type_name: "sensor_msgs/msg/LaserScan"
   gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/contact/left_lower"
+  gz_topic_name: "/builder/contact/left_lower"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/contact/right_lower"
+  gz_topic_name: "/builder/contact/right_lower"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/contact/left_upper"
+  gz_topic_name: "/builder/contact/left_upper"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/builder/contact/right_upper"
+  gz_topic_name: "/builder/contact/right_upper"
+  ros_type_name: "ros_gz_interfaces/msg/Contacts"
+  gz_type_name: "gz.msgs.Contacts"
   direction: GZ_TO_ROS

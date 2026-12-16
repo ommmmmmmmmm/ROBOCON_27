@@ -21,8 +21,8 @@ HELP_TEXT = """
     S / Down     : Backward
     A / Left     : Rotate Left
     D / Right    : Rotate Right
-    Q / E        : Forward + Left / Right
-    Z / C        : Backward + Left / Right
+    Q / E        : Strafe Left / Right (Mecanum)
+    Z / C        : Backward + Rotate Left / Right
     Space / X    : Stop driving immediately
     + (=) / -    : Increase / decrease drive speed
 
@@ -38,26 +38,26 @@ HELP_TEXT = """
 """
 
 MOVE_BINDINGS = {
-    'w': (1.0, 0.0),
-    's': (-1.0, 0.0),
-    'a': (0.0, 1.0),
-    'd': (0.0, -1.0),
-    'q': (1.0, 1.0),
-    'e': (1.0, -1.0),
-    'z': (-1.0, 1.0),
-    'c': (-1.0, -1.0),
-    'i': (1.0, 0.0),
-    ',': (-1.0, 0.0),
-    'j': (0.0, 1.0),
-    'l': (0.0, -1.0),
-    'u': (1.0, 1.0),
-    'o': (1.0, -1.0),
-    'm': (-1.0, 1.0),
-    '.': (-1.0, -1.0),
-    'UP': (1.0, 0.0),
-    'DOWN': (-1.0, 0.0),
-    'LEFT': (0.0, 1.0),
-    'RIGHT': (0.0, -1.0),
+    'w': (1.0, 0.0, 0.0),
+    's': (-1.0, 0.0, 0.0),
+    'a': (0.0, 0.0, 1.0),
+    'd': (0.0, 0.0, -1.0),
+    'q': (0.0, 1.0, 0.0),
+    'e': (0.0, -1.0, 0.0),
+    'z': (-1.0, 0.0, 1.0),
+    'c': (-1.0, 0.0, -1.0),
+    'i': (1.0, 0.0, 0.0),
+    ',': (-1.0, 0.0, 0.0),
+    'j': (0.0, 0.0, 1.0),
+    'l': (0.0, 0.0, -1.0),
+    'u': (1.0, 1.0, 0.0),
+    'o': (1.0, -1.0, 0.0),
+    'm': (-1.0, 0.0, 1.0),
+    '.': (-1.0, 0.0, -1.0),
+    'UP': (1.0, 0.0, 0.0),
+    'DOWN': (-1.0, 0.0, 0.0),
+    'LEFT': (0.0, 0.0, 1.0),
+    'RIGHT': (0.0, 0.0, -1.0),
 }
 
 # Note: keep 'o' dedicated to Open forks so it never triggers diagonal drive.
@@ -113,6 +113,7 @@ class KeyboardTeleop(Node):
         self.linear_speed = float(self.get_parameter('linear_speed').value)
         self.angular_speed = float(self.get_parameter('angular_speed').value)
         self.linear_dir = 0.0
+        self.strafe_dir = 0.0
         self.angular_dir = 0.0
 
         self.lift_pos = 0.0
@@ -128,6 +129,7 @@ class KeyboardTeleop(Node):
     def publish_drive(self) -> None:
         msg = Twist()
         msg.linear.x = self.linear_dir * self.linear_speed
+        msg.linear.y = self.strafe_dir * self.linear_speed
         msg.angular.z = self.angular_dir * self.angular_speed
         self.cmd_pub.publish(msg)
 
@@ -153,14 +155,16 @@ class KeyboardTeleop(Node):
 
     def stop_drive(self) -> None:
         self.linear_dir = 0.0
+        self.strafe_dir = 0.0
         self.angular_dir = 0.0
         self.publish_drive()
 
     def status_line(self) -> str:
         vx = self.linear_dir * self.linear_speed
+        vy = self.strafe_dir * self.linear_speed
         wz = self.angular_dir * self.angular_speed
         return (
-            f'\rDrive: vx={vx:+.2f} wz={wz:+.2f} | '
+            f'\rDrive: vx={vx:+.2f} vy={vy:+.2f} wz={wz:+.2f} | '
             f'Forks: lift={self.lift_target:.2f}m [{self.clamp_label}]   '
         )
 
@@ -190,9 +194,10 @@ def main() -> None:
                 break
             if key in STOP_KEYS:
                 node.linear_dir = 0.0
+                node.strafe_dir = 0.0
                 node.angular_dir = 0.0
             elif key in MOVE_BINDINGS:
-                node.linear_dir, node.angular_dir = MOVE_BINDINGS[key]
+                node.linear_dir, node.strafe_dir, node.angular_dir = MOVE_BINDINGS[key]
             elif key in ('+', '='):
                 node.linear_speed = min(node.linear_speed * 1.1, 2.0)
                 node.angular_speed = min(node.angular_speed * 1.1, 3.0)
@@ -206,10 +211,10 @@ def main() -> None:
             elif key in LIFT_PRESETS:
                 node.lift_target = LIFT_PRESETS[key]
             elif key == 'g':
-                node.clamp_pos = 0.080
+                node.clamp_pos = 0.115
                 node.clamp_label = 'EARTH GRIP'
             elif key == 't':
-                node.clamp_pos = 0.125
+                node.clamp_pos = 0.135
                 node.clamp_label = 'SKY GRIP'
             elif key == 'o':
                 node.clamp_pos = 0.000
