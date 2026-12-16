@@ -102,9 +102,9 @@ class AutoEarthTransfer(Node):
     """Hardcoded-path Mecanum transporter with predictive braking and sensor fusion."""
 
     # Geometry & actuator constants matched to robocon_bot.urdf.xacro and robocon_2027.sdf
-    GRIP_OFFSET = 0.380       # base_footprint -> centered 350mm block inside forks
+    GRIP_OFFSET = 0.359       # base_footprint -> centered 350mm block inside compact forks
     LIDAR_X_OFFSET = -0.020   # base_footprint -> tr_lidar turret origin on base_link
-    WHEEL_RADIUS = 0.080
+    WHEEL_RADIUS = 0.070
     ENCODER_CPR = 2048.0      # quadrature ticks per wheel revolution
 
     CLAMP_OPEN = 0.000        # fully open (414 mm inner pad-to-pad opening)
@@ -124,7 +124,7 @@ class AutoEarthTransfer(Node):
     STORAGE_ROW0_Y = 4.78
     STORAGE_STAGE_X_ABS = 2.75
     RAMP_LANE_X_ABS = 3.50
-    TRANSFER_DROP_Y = -1.44   # keeps all 4 TR wheels flat on Transfer Area (clear of -0.80 ramp crest)
+    TRANSFER_DROP_Y = -1.40   # keeps all 4 TR wheels flat on Transfer Area & aligns cleanly with BR clamp
     L1_BARRIER_X_ABS = 2.98   # outer face of L1 perimeter barrier (z = 0.60..0.68 m)
 
     def __init__(self) -> None:

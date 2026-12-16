@@ -87,6 +87,9 @@ def pillar_model(name: str, x: float, y: float, base_z: float, height: float) ->
         <collision name="{name}_base_col">
           <pose>0 0 {solid_h / 2.0:.5f} 0 0 0</pose>
           <geometry><cylinder><radius>{outer_r:.5f}</radius><length>{solid_h:.5f}</length></cylinder></geometry>
+          <surface>
+            <friction><ode><mu>0.6</mu><mu2>0.6</mu2></ode></friction>
+          </surface>
         </collision>
         <visual name="{name}_base_vis">
           <pose>0 0 {solid_h / 2.0:.5f} 0 0 0</pose>

@@ -2,30 +2,31 @@
 <robot name="builder_bot" xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema">
 
   <!-- Dual-Chassis Builder Robot (BR) for ABU Robocon 2027
-       - Outer 4WD Holonomic Mecanum Open-Bay Gantry Chassis (0.34 m wheelbase x 0.63 m track)
-       - Zero-overlap Inner 2-DOF Telescopic Elevating & Sliding Chassis inside open central bay
-       - Dual-tier clamping forks with 4 tactile pad sensors + recessed dual ToFs
-       - Sensors: Gantry-mounted 360 deg 2D LiDAR, 6-axis IMU, Mast RGB Camera, 4x Mecanum Encoders -->
+       - Rulebook 11.5 Compliant Initial Footprint: 695 x 590/686 x 688 mm (strictly <= 700^3 mm)
+       - Rulebook 11.7 Compliant Extended Envelope: <= 1400 x 1000 x 1200 mm (with telescopic fork/camera/slide)
+       - Outer 4WD Holonomic Mecanum Open-Bay Gantry Chassis (0.32 m wheelbase x 0.55 m track)
+       - Zero-overlap 2-Stage Telescopic Inner Elevating & Sliding Chassis inside open central bay
+       - 4 Independent Dual-Tier Clamping Jaws + 4 Tactile Pads + Recessed Dual ToFs -->
 
   <!-- Outer Chassis & Mecanum Drive Wheel dimensions -->
-  <xacro:property name="wheel_radius" value="0.075"/>
-  <xacro:property name="wheel_width" value="0.044"/>
+  <xacro:property name="wheel_radius" value="0.068"/>
+  <xacro:property name="wheel_width" value="0.040"/>
   <xacro:property name="wheel_mass" value="0.70"/>
-  <xacro:property name="front_wheel_x" value="0.16"/>
+  <xacro:property name="front_wheel_x" value="0.14"/>
   <xacro:property name="rear_wheel_x" value="-0.18"/>
-  <xacro:property name="wheelbase" value="${front_wheel_x - rear_wheel_x}"/>  <!-- 0.34 m -->
-  <xacro:property name="track_half_y" value="0.297"/>                         <!-- 0.594 m track -->
+  <xacro:property name="wheelbase" value="${front_wheel_x - rear_wheel_x}"/>  <!-- 0.32 m -->
+  <xacro:property name="track_half_y" value="0.275"/>                         <!-- 0.550 m track -->
 
   <xacro:property name="chassis_height" value="0.08"/>
-  <xacro:property name="base_z" value="0.200"/>                               <!-- open-bay side rail center Z -->
-  <xacro:property name="wheel_z_rel" value="${wheel_radius - base_z}"/>       <!-- -0.125 m -->
+  <xacro:property name="base_z" value="0.190"/>                               <!-- open-bay side rail center Z -->
+  <xacro:property name="wheel_z_rel" value="${wheel_radius - base_z}"/>       <!-- -0.122 m -->
 
   <!-- Dual-tier forklift dimensions -->
-  <xacro:property name="mast_x" value="0.27"/>
-  <xacro:property name="mast_height" value="1.28"/>
+  <xacro:property name="mast_x" value="0.225"/>
+  <xacro:property name="mast_height" value="0.570"/>
   <xacro:property name="fork_open_y" value="0.255"/>
-  <xacro:property name="fork_length" value="0.315"/>
-  <xacro:property name="fork_thickness" value="0.024"/>
+  <xacro:property name="fork_length" value="0.270"/>
+  <xacro:property name="fork_thickness" value="0.022"/>
   <xacro:property name="fork_height" value="0.115"/>
   <xacro:property name="upper_fork_z" value="0.352"/>
 
@@ -58,146 +59,146 @@
     <origin xyz="0 0 ${base_z}" rpy="0 0 0"/>
   </joint>
 
-  <!-- ==================== OUTER CHASSIS (OPEN-BAY GANTRY DRIVE FRAME) ==================== -->
+  <!-- ==================== OUTER CHASSIS (COMPACT OPEN-BAY GANTRY DRIVE FRAME) ==================== -->
   <link name="base_link">
-    <!-- Left & Right structural side beams leaving 420 mm open center tunnel for Inner Chassis -->
+    <!-- Left & Right structural side beams leaving 370 mm open center tunnel for Inner Chassis -->
     <visual>
-      <origin xyz="-0.195 0.235 0" rpy="0 0 0"/>
-      <geometry><box size="0.89 0.050 ${chassis_height}"/></geometry>
+      <origin xyz="-0.0975 0.205 0" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.040 ${chassis_height}"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <collision>
-      <origin xyz="-0.195 0.235 0" rpy="0 0 0"/>
-      <geometry><box size="0.89 0.050 ${chassis_height}"/></geometry>
+      <origin xyz="-0.0975 0.205 0" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.040 ${chassis_height}"/></geometry>
     </collision>
     <visual>
-      <origin xyz="-0.195 -0.235 0" rpy="0 0 0"/>
-      <geometry><box size="0.89 0.050 ${chassis_height}"/></geometry>
+      <origin xyz="-0.0975 -0.205 0" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.040 ${chassis_height}"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <collision>
-      <origin xyz="-0.195 -0.235 0" rpy="0 0 0"/>
-      <geometry><box size="0.89 0.050 ${chassis_height}"/></geometry>
+      <origin xyz="-0.0975 -0.205 0" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.040 ${chassis_height}"/></geometry>
     </collision>
 
-    <!-- Front structural bulkhead (strictly forward of x=+0.20, zero central bay overlap) -->
+    <!-- Front structural bulkhead (strictly forward of x=+0.175, zero central bay overlap) -->
     <visual>
-      <origin xyz="0.225 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.050 0.420 ${chassis_height}"/></geometry>
+      <origin xyz="0.195 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.040 0.370 ${chassis_height}"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <collision>
-      <origin xyz="0.225 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.050 0.420 ${chassis_height}"/></geometry>
+      <origin xyz="0.195 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.040 0.370 ${chassis_height}"/></geometry>
     </collision>
 
     <!-- Overhead box-portal gantry uprights (4 posts) -->
     <visual>
-      <origin xyz="0.205 0.235 0.230" rpy="0 0 0"/>
-      <geometry><box size="0.030 0.036 0.380"/></geometry>
+      <origin xyz="0.195 0.205 0.230" rpy="0 0 0"/>
+      <geometry><box size="0.030 0.032 0.380"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <visual>
-      <origin xyz="0.205 -0.235 0.230" rpy="0 0 0"/>
-      <geometry><box size="0.030 0.036 0.380"/></geometry>
+      <origin xyz="0.195 -0.205 0.230" rpy="0 0 0"/>
+      <geometry><box size="0.030 0.032 0.380"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <visual>
-      <origin xyz="-0.625 0.235 0.230" rpy="0 0 0"/>
-      <geometry><box size="0.030 0.036 0.380"/></geometry>
+      <origin xyz="-0.395 0.205 0.230" rpy="0 0 0"/>
+      <geometry><box size="0.030 0.032 0.380"/></geometry>
       <material name="builder_teal"/>
     </visual>
     <visual>
-      <origin xyz="-0.625 -0.235 0.230" rpy="0 0 0"/>
-      <geometry><box size="0.030 0.036 0.380"/></geometry>
+      <origin xyz="-0.395 -0.205 0.230" rpy="0 0 0"/>
+      <geometry><box size="0.030 0.032 0.380"/></geometry>
       <material name="builder_teal"/>
     </visual>
 
-    <!-- Overhead longitudinal top rails (z_ground = 0.635 m, clear of inner sleeves at 0.610 m) -->
+    <!-- Overhead longitudinal top rails (z_ground = 0.610..0.640 m, clear of inner sleeves at 0.585 m) -->
     <visual>
-      <origin xyz="-0.210 0.235 0.435" rpy="0 0 0"/>
-      <geometry><box size="0.860 0.036 0.030"/></geometry>
+      <origin xyz="-0.0975 0.205 0.435" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.032 0.030"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="-0.210 -0.235 0.435" rpy="0 0 0"/>
-      <geometry><box size="0.860 0.036 0.030"/></geometry>
+      <origin xyz="-0.0975 -0.205 0.435" rpy="0 0 0"/>
+      <geometry><box size="0.625 0.032 0.030"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <!-- Overhead rear & center gantry cross-bridges -->
     <visual>
-      <origin xyz="-0.6175 0 0.435" rpy="0 0 0"/>
-      <geometry><box size="0.045 0.434 0.030"/></geometry>
+      <origin xyz="-0.390 0 0.435" rpy="0 0 0"/>
+      <geometry><box size="0.040 0.378 0.030"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="0.020 0 0.435" rpy="0 0 0"/>
-      <geometry><box size="0.050 0.434 0.030"/></geometry>
-      <material name="builder_silver"/>
-    </visual>
-
-    <!-- Twin hardened steel linear guide rods inside the side rails for Inner Slider pillow blocks -->
-    <visual>
-      <origin xyz="-0.220 0.198 0" rpy="0 ${pi / 2.0} 0"/>
-      <geometry><cylinder radius="0.011" length="0.840"/></geometry>
-      <material name="builder_silver"/>
-    </visual>
-    <visual>
-      <origin xyz="-0.220 -0.198 0" rpy="0 ${pi / 2.0} 0"/>
-      <geometry><cylinder radius="0.011" length="0.840"/></geometry>
+      <origin xyz="0.000 0 0.435" rpy="0 0 0"/>
+      <geometry><box size="0.046 0.378 0.030"/></geometry>
       <material name="builder_silver"/>
     </visual>
 
-    <!-- 4 outboard motor drop brackets connecting side rails to Mecanum wheel hubs -->
+    <!-- Twin hardened steel linear guide rods inside the side rails for 2-stage Inner Slide -->
     <visual>
-      <origin xyz="${front_wheel_x} 0.267 -0.0625" rpy="0 0 0"/>
-      <geometry><box size="0.040 0.014 0.165"/></geometry>
+      <origin xyz="-0.115 0.175 0" rpy="0 ${pi / 2.0} 0"/>
+      <geometry><cylinder radius="0.010" length="0.570"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="${front_wheel_x} -0.267 -0.0625" rpy="0 0 0"/>
-      <geometry><box size="0.040 0.014 0.165"/></geometry>
+      <origin xyz="-0.115 -0.175 0" rpy="0 ${pi / 2.0} 0"/>
+      <geometry><cylinder radius="0.010" length="0.570"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+
+    <!-- 4 outboard motor drop brackets connecting side rails to Mecanum wheel hubs (strictly below retracted forks) -->
+    <visual>
+      <origin xyz="${front_wheel_x} 0.240 -0.076" rpy="0 0 0"/>
+      <geometry><box size="0.036 0.028 0.092"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="${rear_wheel_x} 0.267 -0.0625" rpy="0 0 0"/>
-      <geometry><box size="0.040 0.014 0.165"/></geometry>
+      <origin xyz="${front_wheel_x} -0.240 -0.076" rpy="0 0 0"/>
+      <geometry><box size="0.036 0.028 0.092"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="${rear_wheel_x} -0.267 -0.0625" rpy="0 0 0"/>
-      <geometry><box size="0.040 0.014 0.165"/></geometry>
+      <origin xyz="${rear_wheel_x} 0.240 -0.076" rpy="0 0 0"/>
+      <geometry><box size="0.036 0.028 0.092"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="${rear_wheel_x} -0.240 -0.076" rpy="0 0 0"/>
+      <geometry><box size="0.036 0.028 0.092"/></geometry>
       <material name="builder_silver"/>
     </visual>
 
     <inertial>
-      <origin xyz="-0.12 0 0.05" rpy="0 0 0"/>
-      <mass value="11.0"/>
-      <inertia ixx="0.32" ixy="0.0" ixz="0.0" iyy="0.52" iyz="0.0" izz="0.58"/>
+      <origin xyz="-0.09 0 0.05" rpy="0 0 0"/>
+      <mass value="10.5"/>
+      <inertia ixx="0.34" ixy="0.0" ixz="0.0" iyy="0.52" iyz="0.0" izz="0.66"/>
     </inertial>
   </link>
 
-  <!-- Twin split rear saddle counterweights mounted outside the open central bay -->
+  <!-- Twin split rear saddle counterweights mounted atop side beams for L2 balance & Rule 11.5 width -->
   <xacro:macro name="saddle_counterweight" params="prefix y_sign">
     <link name="${prefix}_counterweight_link">
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry><box size="0.22 0.060 0.090"/></geometry>
+        <geometry><box size="0.22 0.040 0.090"/></geometry>
         <material name="builder_dark"/>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry><box size="0.22 0.060 0.090"/></geometry>
+        <geometry><box size="0.22 0.040 0.090"/></geometry>
       </collision>
       <inertial>
-        <mass value="2.0"/>
-        <inertia ixx="0.008" ixy="0.0" ixz="0.0" iyy="0.012" iyz="0.0" izz="0.010"/>
+        <mass value="2.8"/>
+        <inertia ixx="0.010" ixy="0.0" ixz="0.0" iyy="0.016" iyz="0.0" izz="0.013"/>
       </inertial>
     </link>
     <joint name="${prefix}_counterweight_joint" type="fixed">
       <parent link="base_link"/>
       <child link="${prefix}_counterweight_link"/>
-      <origin xyz="-0.30 ${y_sign * 0.245} 0.085" rpy="0 0 0"/>
+      <origin xyz="-0.27 ${y_sign * 0.205} 0.085" rpy="0 0 0"/>
     </joint>
   </xacro:macro>
 
@@ -322,120 +323,169 @@
   <xacro:mecanum_wheel prefix="rl" wx="${rear_wheel_x}"  wy="${track_half_y}"  y_sign="1"  fdir1="1 1 0"  roller_sign="1"/>
   <xacro:mecanum_wheel prefix="rr" wx="${rear_wheel_x}"  wy="${-track_half_y}" y_sign="-1" fdir1="1 -1 0" roller_sign="-1"/>
 
-  <!-- ==================== INNER ELEVATING & SLIDING CHASSIS (ZERO OVERLAP) ==================== -->
-  <!-- Horizontal linear carriage riding on twin side guide rods inside open central bay -->
+  <!-- ==================== 2-STAGE ZERO-OVERLAP INNER ELEVATING & SLIDING CHASSIS ==================== -->
+  <!-- Stage 1 telescopic transfer rails riding on outer guide rods ([-0.26, +0.02] m) -->
+  <link name="inner_mid_rail_link">
+    <visual>
+      <origin xyz="0.10 0.175 0" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.028 0.038"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="0.10 -0.175 0" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.028 0.038"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.10 0.175 0" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.028 0.038"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.10 -0.175 0" rpy="0 0 0"/>
+      <geometry><box size="0.050 0.028 0.038"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <!-- Twin inner steel transfer rails -->
+    <visual>
+      <origin xyz="-0.105 0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.510 0.016 0.032"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.105 -0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.510 0.016 0.032"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <inertial>
+      <origin xyz="-0.08 0 0" rpy="0 0 0"/>
+      <mass value="0.80"/>
+      <inertia ixx="0.008" ixy="0" ixz="0" iyy="0.009" iyz="0" izz="0.012"/>
+    </inertial>
+  </link>
+
+  <joint name="inner_mid_slide_joint" type="prismatic">
+    <parent link="base_link"/>
+    <child link="inner_mid_rail_link"/>
+    <origin xyz="0.00 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.26" upper="0.02" effort="900.0" velocity="1.00"/>
+    <dynamics damping="16.0" friction="0.20"/>
+  </joint>
+
+  <!-- Stage 2 horizontal linear carriage riding on Stage 1 transfer rails ([-0.26, +0.02] m) -->
   <link name="inner_slider_link">
-    <!-- 4 linear bearing pillow blocks on twin guide rods -->
+    <!-- 4 inner linear bearing pillow blocks on twin inner transfer rails -->
     <visual>
-      <origin xyz="0.08 0.190 0" rpy="0 0 0"/>
-      <geometry><box size="0.060 0.032 0.046"/></geometry>
+      <origin xyz="0.055 0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.046 0.026 0.036"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="0.08 -0.190 0" rpy="0 0 0"/>
-      <geometry><box size="0.060 0.032 0.046"/></geometry>
+      <origin xyz="0.055 -0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.046 0.026 0.036"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="-0.08 0.190 0" rpy="0 0 0"/>
-      <geometry><box size="0.060 0.032 0.046"/></geometry>
+      <origin xyz="-0.055 0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.046 0.026 0.036"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="-0.08 -0.190 0" rpy="0 0 0"/>
-      <geometry><box size="0.060 0.032 0.046"/></geometry>
+      <origin xyz="-0.055 -0.155 0" rpy="0 0 0"/>
+      <geometry><box size="0.046 0.026 0.036"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <!-- H-shaped carriage cross-frame linking pillow blocks and vertical guide sleeves -->
     <visual>
-      <origin xyz="0.09 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.036 0.348 0.028"/></geometry>
+      <origin xyz="0.065 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.032 0.280 0.024"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="-0.09 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.036 0.348 0.028"/></geometry>
+      <origin xyz="-0.065 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.032 0.280 0.024"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.144 0.040 0.028"/></geometry>
+      <geometry><box size="0.100 0.036 0.024"/></geometry>
       <material name="inner_orange"/>
     </visual>
-    <!-- 4 cylindrical outer vertical guide sleeves (z_rel = -0.040 .. +0.410 -> z_ground = 0.160 .. 0.610) -->
+    <!-- 4 cylindrical outer vertical guide sleeves (z_ground = 0.155 .. 0.585 m, clear of 0.610 m top rails) -->
     <visual>
-      <origin xyz="0.09 0.135 0.185" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.020" length="0.450"/></geometry>
-      <material name="inner_orange"/>
-    </visual>
-    <visual>
-      <origin xyz="0.09 -0.135 0.185" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.020" length="0.450"/></geometry>
+      <origin xyz="0.070 0.115 0.180" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.430"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="-0.09 0.135 0.185" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.020" length="0.450"/></geometry>
+      <origin xyz="0.070 -0.115 0.180" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.430"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <visual>
-      <origin xyz="-0.09 -0.135 0.185" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.020" length="0.450"/></geometry>
+      <origin xyz="-0.070 0.115 0.180" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.430"/></geometry>
+      <material name="inner_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.070 -0.115 0.180" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.430"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <inertial>
       <origin xyz="0 0 0.08" rpy="0 0 0"/>
-      <mass value="1.2"/>
-      <inertia ixx="0.014" ixy="0" ixz="0" iyy="0.012" iyz="0" izz="0.016"/>
+      <mass value="1.0"/>
+      <inertia ixx="0.011" ixy="0" ixz="0" iyy="0.010" iyz="0" izz="0.013"/>
     </inertial>
   </link>
 
   <joint name="inner_slide_joint" type="prismatic">
-    <parent link="base_link"/>
+    <parent link="inner_mid_rail_link"/>
     <child link="inner_slider_link"/>
     <origin xyz="0.02 0 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-0.56" upper="0.04" effort="850.0" velocity="1.20"/>
-    <dynamics damping="16.0" friction="0.25"/>
+    <limit lower="-0.26" upper="0.02" effort="900.0" velocity="1.00"/>
+    <dynamics damping="16.0" friction="0.20"/>
   </joint>
 
   <!-- Vertical telescoping Inner Chassis (coaxial chrome rods inside sleeves + high-grip skid plate) -->
   <link name="inner_chassis_link">
-    <!-- 4 coaxial chrome telescoping inner rods (z_rel = -0.165 .. +0.365) -->
+    <!-- 4 coaxial chrome telescoping inner rods (z_rel = -0.160 .. +0.340) -->
     <visual>
-      <origin xyz="0.09 0.135 0.100" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.013" length="0.530"/></geometry>
+      <origin xyz="0.070 0.115 0.090" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.500"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="0.09 -0.135 0.100" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.013" length="0.530"/></geometry>
+      <origin xyz="0.070 -0.115 0.090" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.500"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="-0.09 0.135 0.100" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.013" length="0.530"/></geometry>
+      <origin xyz="-0.070 0.115 0.090" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.500"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="-0.09 -0.135 0.100" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.013" length="0.530"/></geometry>
+      <origin xyz="-0.070 -0.115 0.090" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.012" length="0.500"/></geometry>
       <material name="builder_silver"/>
     </visual>
-    <!-- High-grip Inner Support Skid (0.36x0.34 m fits strictly inside 420 mm open bay) -->
+    <!-- High-grip Inner Support Skid (0.32x0.28 m fits strictly inside 370 mm open bay) -->
     <visual>
-      <origin xyz="0 0 -0.182" rpy="0 0 0"/>
-      <geometry><box size="0.36 0.34 0.036"/></geometry>
+      <origin xyz="0 0 -0.172" rpy="0 0 0"/>
+      <geometry><box size="0.32 0.28 0.036"/></geometry>
       <material name="inner_orange"/>
     </visual>
     <collision>
-      <origin xyz="0 0 -0.182" rpy="0 0 0"/>
-      <geometry><box size="0.36 0.34 0.036"/></geometry>
+      <origin xyz="0 0 -0.172" rpy="0 0 0"/>
+      <geometry><box size="0.32 0.28 0.036"/></geometry>
     </collision>
     <inertial>
       <origin xyz="0 0 -0.15" rpy="0 0 0"/>
-      <mass value="3.2"/>
-      <inertia ixx="0.048" ixy="0" ixz="0" iyy="0.050" iyz="0" izz="0.072"/>
+      <mass value="3.0"/>
+      <inertia ixx="0.042" ixy="0" ixz="0" iyy="0.044" iyz="0" izz="0.064"/>
     </inertial>
   </link>
 
@@ -447,6 +497,14 @@
     <limit lower="-0.38" upper="0.05" effort="1250.0" velocity="1.10"/>
     <dynamics damping="24.0" friction="0.30"/>
   </joint>
+
+  <gazebo reference="inner_mid_rail_link">
+    <material>
+      <ambient>0.74 0.77 0.80 1</ambient>
+      <diffuse>0.74 0.77 0.80 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+    </material>
+  </gazebo>
 
   <gazebo reference="inner_slider_link">
     <material>
@@ -468,102 +526,146 @@
     </material>
   </gazebo>
 
-  <!-- ==================== DUAL-TIER FORKLIFT ==================== -->
+  <!-- ==================== COMPACT DUAL-TIER FORKLIFT + RETRACTABLE ARMS + TELESCOPIC CAMERA ==================== -->
   <link name="mast_link">
     <visual>
       <origin xyz="0 0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
-      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <geometry><box size="0.028 0.028 ${mast_height}"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <collision>
       <origin xyz="0 0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
-      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <geometry><box size="0.028 0.028 ${mast_height}"/></geometry>
     </collision>
     <visual>
       <origin xyz="0 -0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
-      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <geometry><box size="0.028 0.028 ${mast_height}"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <collision>
       <origin xyz="0 -0.11 ${mast_height / 2.0}" rpy="0 0 0"/>
-      <geometry><box size="0.035 0.035 ${mast_height}"/></geometry>
+      <geometry><box size="0.028 0.028 ${mast_height}"/></geometry>
     </collision>
     <visual>
-      <origin xyz="0 0 ${mast_height - 0.018}" rpy="0 0 0"/>
-      <geometry><box size="0.035 0.255 0.035"/></geometry>
+      <origin xyz="0 0 ${mast_height - 0.014}" rpy="0 0 0"/>
+      <geometry><box size="0.028 0.248 0.028"/></geometry>
       <material name="builder_gold"/>
     </visual>
+    <!-- Central hollow guide tube housing the telescopic pop-up camera mast -->
     <visual>
-      <origin xyz="-0.030 0.11 0.175" rpy="0 0.36 0"/>
-      <geometry><box size="0.024 0.024 0.16"/></geometry>
+      <origin xyz="0 0 ${mast_height / 2.0}" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.016" length="${mast_height - 0.010}"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <origin xyz="-0.030 -0.11 0.175" rpy="0 0.36 0"/>
-      <geometry><box size="0.024 0.024 0.16"/></geometry>
+      <origin xyz="-0.024 0.11 0.170" rpy="0 0.32 0"/>
+      <geometry><box size="0.022 0.022 0.15"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="-0.024 -0.11 0.170" rpy="0 0.32 0"/>
+      <geometry><box size="0.022 0.022 0.15"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <inertial>
       <origin xyz="0 0 ${mast_height / 2.0}" rpy="0 0 0"/>
-      <mass value="1.1"/>
-      <inertia ixx="0.12" ixy="0.0" ixz="0.0" iyy="0.12" iyz="0.0" izz="0.01"/>
+      <mass value="0.90"/>
+      <inertia ixx="0.045" ixy="0.0" ixz="0.0" iyy="0.045" iyz="0.0" izz="0.008"/>
     </inertial>
   </link>
 
   <joint name="mast_joint" type="fixed">
     <parent link="base_link"/>
     <child link="mast_link"/>
-    <origin xyz="${mast_x} 0 ${0.110 - base_z}" rpy="0 0 0"/>
+    <origin xyz="${mast_x} 0 ${0.105 - base_z}" rpy="0 0 0"/>
   </joint>
 
   <link name="fork_carriage_link">
     <visual>
       <origin xyz="0 0 0.03" rpy="0 0 0"/>
-      <geometry><box size="0.025 0.52 0.10"/></geometry>
+      <geometry><box size="0.022 0.44 0.08"/></geometry>
       <material name="builder_gold"/>
     </visual>
     <collision>
       <origin xyz="0 0 0.03" rpy="0 0 0"/>
-      <geometry><box size="0.025 0.52 0.10"/></geometry>
+      <geometry><box size="0.022 0.44 0.08"/></geometry>
     </collision>
     <!-- Split vertical backrest rails leaving an open center channel for recessed ToF sensors -->
     <visual>
-      <origin xyz="0.004 0.075 0.27" rpy="0 0 0"/>
-      <geometry><box size="0.020 0.065 0.44"/></geometry>
+      <origin xyz="0.004 0.075 0.26" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.060 0.43"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <collision>
-      <origin xyz="0.004 0.075 0.27" rpy="0 0 0"/>
-      <geometry><box size="0.020 0.065 0.44"/></geometry>
+      <origin xyz="0.004 0.075 0.26" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.060 0.43"/></geometry>
     </collision>
     <visual>
-      <origin xyz="0.004 -0.075 0.27" rpy="0 0 0"/>
-      <geometry><box size="0.020 0.065 0.44"/></geometry>
+      <origin xyz="0.004 -0.075 0.26" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.060 0.43"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <collision>
-      <origin xyz="0.004 -0.075 0.27" rpy="0 0 0"/>
-      <geometry><box size="0.020 0.065 0.44"/></geometry>
+      <origin xyz="0.004 -0.075 0.26" rpy="0 0 0"/>
+      <geometry><box size="0.018 0.060 0.43"/></geometry>
     </collision>
     <visual>
       <origin xyz="0 0 0.405" rpy="0 0 0"/>
-      <geometry><box size="0.022 0.52 0.034"/></geometry>
+      <geometry><box size="0.020 0.44 0.032"/></geometry>
       <material name="builder_gold"/>
     </visual>
     <inertial>
       <origin xyz="0 0 0.12" rpy="0 0 0"/>
-      <mass value="0.70"/>
-      <inertia ixx="0.016" ixy="0.0" ixz="0.0" iyy="0.009" iyz="0.0" izz="0.011"/>
+      <mass value="0.60"/>
+      <inertia ixx="0.014" ixy="0.0" ixz="0.0" iyy="0.008" iyz="0.0" izz="0.010"/>
     </inertial>
   </link>
 
   <joint name="fork_lift_joint" type="prismatic">
     <parent link="base_link"/>
     <child link="fork_carriage_link"/>
-    <origin xyz="${mast_x + 0.032} 0 ${0.055 - base_z}" rpy="0 0 0"/>
+    <origin xyz="${mast_x + 0.026} 0 ${0.055 - base_z}" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="0.0" upper="0.65" effort="340.0" velocity="1.00"/>
+    <limit lower="0.0" upper="0.40" effort="340.0" velocity="1.00"/>
     <dynamics damping="6.0" friction="0.2"/>
+  </joint>
+
+  <!-- Retractable fork deployment slide frame (stowed -0.275 m -> 695 mm initial length; extended 0.000 m in game) -->
+  <link name="fork_deploy_frame_link">
+    <visual>
+      <origin xyz="0 0.255 0.105" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.024 0.040"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.255 0.105" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.024 0.040"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0.255 0.457" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.024 0.040"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <visual>
+      <origin xyz="0 -0.255 0.457" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.024 0.040"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0.28" rpy="0 0 0"/>
+      <mass value="0.20"/>
+      <inertia ixx="0.003" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.003"/>
+    </inertial>
+  </link>
+
+  <joint name="fork_deploy_joint" type="prismatic">
+    <parent link="fork_carriage_link"/>
+    <child link="fork_deploy_frame_link"/>
+    <origin xyz="0.012 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.275" upper="0.0" effort="600.0" velocity="1.00"/>
+    <dynamics damping="8.0" friction="0.2"/>
   </joint>
 
   <!-- Independent Dual-Tier clamping fork arm macro (decoupled lower & upper jaws eliminate DART over-constraint) -->
@@ -606,9 +708,9 @@
     </link>
 
     <joint name="${prefix}_fork_joint" type="prismatic">
-      <parent link="fork_carriage_link"/>
+      <parent link="fork_deploy_frame_link"/>
       <child link="${prefix}_fork_link"/>
-      <origin xyz="0.012 ${y_sign * fork_open_y} 0.105" rpy="0 0 0"/>
+      <origin xyz="0.0 ${y_sign * fork_open_y} 0.105" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
       <limit lower="0.0" upper="0.165" effort="450.0" velocity="0.80"/>
       <dynamics damping="3.5" friction="0.1"/>
@@ -673,9 +775,9 @@
     </link>
 
     <joint name="${prefix}_upper_fork_joint" type="prismatic">
-      <parent link="fork_carriage_link"/>
+      <parent link="fork_deploy_frame_link"/>
       <child link="${prefix}_upper_fork_link"/>
-      <origin xyz="0.012 ${y_sign * fork_open_y} ${0.105 + upper_fork_z}" rpy="0 0 0"/>
+      <origin xyz="0.0 ${y_sign * fork_open_y} ${0.105 + upper_fork_z}" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
       <limit lower="0.0" upper="0.165" effort="450.0" velocity="0.80"/>
       <dynamics damping="3.5" friction="0.1"/>
@@ -728,7 +830,7 @@
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_link"/>
-    <origin xyz="0.02 0 ${0.650 + 0.025 - base_z}" rpy="0 0 0"/>
+    <origin xyz="0.00 0 ${0.640 + 0.022 - base_z}" rpy="0 0 0"/>
   </joint>
 
   <gazebo reference="lidar_link">
@@ -782,7 +884,7 @@
   <joint name="imu_joint" type="fixed">
     <parent link="base_link"/>
     <child link="imu_link"/>
-    <origin xyz="0.225 0 ${chassis_height / 2.0 + 0.012}" rpy="0 0 0"/>
+    <origin xyz="0.195 0 ${chassis_height / 2.0 + 0.012}" rpy="0 0 0"/>
   </joint>
 
   <gazebo reference="imu_link">
@@ -806,33 +908,55 @@
     </sensor>
   </gazebo>
 
-  <!-- 3. Front RGB Camera bolted cleanly on top of mast crossbar angled toward forks & Building Spots -->
-  <link name="camera_link">
-    <!-- Mounting bracket stem connecting camera body solidly onto mast top crossbar -->
+  <!-- 3. Telescopic Pop-Up Camera Mast + Front RGB Camera (stowed <= 690 mm before start; deployed 1.14 m for L1/L2 tile vision) -->
+  <link name="camera_mast_link">
     <visual>
-      <origin xyz="-0.012 0 -0.024" rpy="0 -0.52 0"/>
-      <geometry><box size="0.026 0.044 0.030"/></geometry>
+      <origin xyz="0 0 -0.250" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.011" length="0.500"/></geometry>
+      <material name="builder_silver"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 -0.150" rpy="0 0 0"/>
+      <mass value="0.08"/>
+      <inertia ixx="0.0005" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_mast_joint" type="prismatic">
+    <parent link="mast_link"/>
+    <child link="camera_mast_link"/>
+    <origin xyz="0 0 0.545" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="0.49" effort="60.0" velocity="1.20"/>
+    <dynamics damping="2.5" friction="0.1"/>
+  </joint>
+
+  <link name="camera_link">
+    <!-- Mounting bracket stem connecting camera body solidly onto telescopic mast head -->
+    <visual>
+      <origin xyz="-0.010 0 -0.020" rpy="0 -0.48 0"/>
+      <geometry><box size="0.024 0.042 0.026"/></geometry>
       <material name="builder_silver"/>
     </visual>
     <visual>
-      <geometry><box size="0.04 0.08 0.04"/></geometry>
+      <geometry><box size="0.036 0.074 0.034"/></geometry>
       <material name="builder_dark"/>
     </visual>
     <visual>
-      <origin xyz="0.022 0 0" rpy="0 ${pi / 2.0} 0"/>
-      <geometry><cylinder radius="0.014" length="0.012"/></geometry>
+      <origin xyz="0.020 0 0" rpy="0 ${pi / 2.0} 0"/>
+      <geometry><cylinder radius="0.013" length="0.012"/></geometry>
       <material name="sensor_red"/>
     </visual>
     <inertial>
-      <mass value="0.10"/>
+      <mass value="0.08"/>
       <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
     </inertial>
   </link>
 
   <joint name="camera_joint" type="fixed">
-    <parent link="mast_link"/>
+    <parent link="camera_mast_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.015 0 ${mast_height + 0.022}" rpy="0 0.52 0"/>
+    <origin xyz="0.015 0 0.018" rpy="0 0.48 0"/>
   </joint>
 
   <link name="camera_optical_link"/>
@@ -952,8 +1076,10 @@
     </sensor>
   </gazebo>
 
-  <!-- Gazebo materials -->
+  <!-- Gazebo surface friction and materials -->
   <gazebo reference="base_link">
+    <mu1>0.30</mu1>
+    <mu2>0.30</mu2>
     <material>
       <ambient>0.08 0.52 0.48 1</ambient>
       <diffuse>0.08 0.52 0.48 1</diffuse>
@@ -961,6 +1087,8 @@
     </material>
   </gazebo>
   <gazebo reference="left_counterweight_link">
+    <mu1>0.30</mu1>
+    <mu2>0.30</mu2>
     <material>
       <ambient>0.14 0.16 0.18 1</ambient>
       <diffuse>0.14 0.16 0.18 1</diffuse>
@@ -968,6 +1096,8 @@
     </material>
   </gazebo>
   <gazebo reference="right_counterweight_link">
+    <mu1>0.30</mu1>
+    <mu2>0.30</mu2>
     <material>
       <ambient>0.14 0.16 0.18 1</ambient>
       <diffuse>0.14 0.16 0.18 1</diffuse>
@@ -975,6 +1105,8 @@
     </material>
   </gazebo>
   <gazebo reference="mast_link">
+    <mu1>0.30</mu1>
+    <mu2>0.30</mu2>
     <material>
       <ambient>0.74 0.77 0.80 1</ambient>
       <diffuse>0.74 0.77 0.80 1</diffuse>
@@ -982,6 +1114,8 @@
     </material>
   </gazebo>
   <gazebo reference="fork_carriage_link">
+    <mu1>0.35</mu1>
+    <mu2>0.35</mu2>
     <material>
       <ambient>0.96 0.76 0.14 1</ambient>
       <diffuse>0.96 0.76 0.14 1</diffuse>
@@ -1019,26 +1153,43 @@
       <joint_name>fr_wheel_joint</joint_name>
       <joint_name>rl_wheel_joint</joint_name>
       <joint_name>rr_wheel_joint</joint_name>
+      <joint_name>inner_mid_slide_joint</joint_name>
       <joint_name>inner_slide_joint</joint_name>
       <joint_name>inner_lift_joint</joint_name>
       <joint_name>fork_lift_joint</joint_name>
+      <joint_name>fork_deploy_joint</joint_name>
+      <joint_name>camera_mast_joint</joint_name>
       <joint_name>left_fork_joint</joint_name>
       <joint_name>right_fork_joint</joint_name>
       <joint_name>left_upper_fork_joint</joint_name>
       <joint_name>right_upper_fork_joint</joint_name>
     </plugin>
 
-    <!-- Dual-Chassis Inner Slide Position Controller -->
+    <!-- Dual-Chassis Stage 1 Inner Mid-Rail Slide Position Controller -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>inner_mid_slide_joint</joint_name>
+      <topic>/builder/inner_mid_slide/cmd_pos</topic>
+      <p_gain>6500.0</p_gain>
+      <i_gain>280.0</i_gain>
+      <d_gain>340.0</d_gain>
+      <i_max>180.0</i_max>
+      <i_min>-180.0</i_min>
+      <cmd_max>850.0</cmd_max>
+      <cmd_min>-850.0</cmd_min>
+      <initial_position>0.0</initial_position>
+    </plugin>
+
+    <!-- Dual-Chassis Stage 2 Inner Slide Position Controller -->
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>inner_slide_joint</joint_name>
       <topic>/builder/inner_slide/cmd_pos</topic>
-      <p_gain>6000.0</p_gain>
+      <p_gain>6500.0</p_gain>
       <i_gain>280.0</i_gain>
-      <d_gain>360.0</d_gain>
+      <d_gain>340.0</d_gain>
       <i_max>180.0</i_max>
       <i_min>-180.0</i_min>
-      <cmd_max>800.0</cmd_max>
-      <cmd_min>-800.0</cmd_min>
+      <cmd_max>850.0</cmd_max>
+      <cmd_min>-850.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 
@@ -1067,6 +1218,32 @@
       <i_min>-90.0</i_min>
       <cmd_max>340.0</cmd_max>
       <cmd_min>-340.0</cmd_min>
+      <initial_position>0.080</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>fork_deploy_joint</joint_name>
+      <topic>/builder/fork_deploy/cmd_pos</topic>
+      <p_gain>8000.0</p_gain>
+      <i_gain>120.0</i_gain>
+      <d_gain>260.0</d_gain>
+      <i_max>80.0</i_max>
+      <i_min>-80.0</i_min>
+      <cmd_max>600.0</cmd_max>
+      <cmd_min>-600.0</cmd_min>
+      <initial_position>-0.275</initial_position>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>camera_mast_joint</joint_name>
+      <topic>/builder/camera_mast/cmd_pos</topic>
+      <p_gain>800.0</p_gain>
+      <i_gain>30.0</i_gain>
+      <d_gain>45.0</d_gain>
+      <i_max>20.0</i_max>
+      <i_min>-20.0</i_min>
+      <cmd_max>60.0</cmd_max>
+      <cmd_min>-60.0</cmd_min>
       <initial_position>0.0</initial_position>
     </plugin>
 

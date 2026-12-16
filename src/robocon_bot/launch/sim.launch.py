@@ -31,7 +31,7 @@ def generate_launch_description():
         description='Path to the Gazebo SDF world file.',
     )
     spawn_x_arg = DeclareLaunchArgument('spawn_x', default_value='-5.15', description='Transporter spawn X (m).')
-    spawn_y_arg = DeclareLaunchArgument('spawn_y', default_value='-5.15', description='Transporter spawn Y (m).')
+    spawn_y_arg = DeclareLaunchArgument('spawn_y', default_value='-5.277', description='Transporter spawn Y (m).')
     spawn_z_arg = DeclareLaunchArgument('spawn_z', default_value='0.02', description='Transporter spawn Z (m).')
     spawn_yaw_arg = DeclareLaunchArgument('spawn_yaw', default_value='1.5708', description='Transporter spawn yaw (rad).')
 
@@ -41,7 +41,7 @@ def generate_launch_description():
         description='Spawn the Dual-Chassis Builder Robot (BR) alongside the Transporter Robot (TR).',
     )
     builder_x_arg = DeclareLaunchArgument('builder_x', default_value='-4.35', description='Builder spawn X (m).')
-    builder_y_arg = DeclareLaunchArgument('builder_y', default_value='-5.05', description='Builder spawn Y (m).')
+    builder_y_arg = DeclareLaunchArgument('builder_y', default_value='-5.087', description='Builder spawn Y (m).')
     builder_z_arg = DeclareLaunchArgument('builder_z', default_value='0.02', description='Builder spawn Z (m).')
     builder_yaw_arg = DeclareLaunchArgument('builder_yaw', default_value='1.5708', description='Builder spawn yaw (rad).')
 

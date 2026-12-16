@@ -107,6 +107,8 @@ class Step:
     clamp_pos: float = 0.0
     wait_sec: float = 0.20
     carrying: bool = False
+    deploy_startup: bool = False
+    gentle_accel: bool = False
     target_z: float = 0.90
     wall_x: float = -1.50
     flag_value: bool = False
@@ -119,35 +121,40 @@ class Step:
 class AutoBuilder(Node):
     """High-speed, holonomic Mecanum Dual-Chassis Builder Robot controller."""
 
-    GRIP_OFFSET = 0.495       # builder_bot base_footprint -> centered 350mm block in forks
-    LIDAR_X_LOCAL = 0.020     # lidar_link x offset on gantry center bridge
-    CAM_X_LOCAL = 0.285       # mast_x (0.27) + 0.015 (bolted on top of mast crossbar)
-    CAM_Z_LOCAL = 1.412       # mast base (0.11) + mast_height (1.28) + 0.022
-    CAM_PITCH = 0.520         # rad downward pitch of camera_link
+    GRIP_OFFSET = 0.443       # builder_bot base_footprint -> centered 350mm block in deployed forks
+    LIDAR_X_LOCAL = 0.000     # lidar_link x offset on gantry center bridge
+    CAM_X_LOCAL = 0.240       # mast_x (0.225) + 0.015 (camera mounted on telescopic mast head)
+    CAM_Z_LOCAL = 1.158       # mast base (0.105) + 0.545 + cam_mast (0.490) + 0.018 (camera joint z)
+    CAM_PITCH = 0.480         # rad downward pitch of camera_link
     CAM_HFOV = 1.250          # rad horizontal FOV
-    WHEEL_RADIUS = 0.075
+    WHEEL_RADIUS = 0.068
     ENCODER_CPR = 2048.0      # quadrature ticks per wheel revolution
 
-    CLAMP_OPEN = 0.000        # 470 mm inner pad-to-pad opening (6.0 cm clearance per side on 350 mm block)
+    CLAMP_OPEN = 0.000        # 472 mm inner pad-to-pad opening (6.1 cm clearance per side on 350 mm block)
     CLAMP_APPROACH = 0.000
-    CLAMP_EARTH = 0.132       # unsaturated high-stiffness dual-tier grip (314 N < 380 N) with strong self-centering
+    CLAMP_EARTH = 0.132       # unsaturated high-stiffness dual-tier grip (270 N < 380 N) with strong self-centering
     LIFT_FLOOR = 0.000
     LIFT_PLACE = 0.015        # soft touchdown height to avoid cantilever jacking while clamped
     LIFT_CARRY = 0.150        # low CG carry height on flat L1/L2 (clears 8 cm dividers)
     LIFT_RAMP = 0.200         # clears ramp bottom transition
     LIFT_CLIMB_L2 = 0.380     # clears 300 mm L2 vertical wall by 8 cm (raised only when squared at wall)
 
+    FORK_DEPLOY_STOWED = -0.275  # stowed inside Rule 11.5 700x700x700 mm box before match start
+    FORK_DEPLOY_OUT = 0.000      # deployed forward for pickup & stacking
+    CAM_MAST_STOWED = 0.000      # stowed inside 700 mm start height & <=1200 mm L2 climb envelope
+    CAM_MAST_DEPLOYED = 0.490    # raised 1.158 m high-angle vantage on L1/L2
+
     CONTACT_MAX_AGE = 0.25    # pad contact expires if no fresh contact message within 250 ms
     VERIFY_DWELL_SEC = 0.15   # continuous confirmation dwell required before passing check
     VERIFY_TIMEOUT_SEC = 0.80 # max wait for 2-block confirmation before triggering retry
 
-    # Dual-Chassis Inner Elevating & Sliding Chassis setpoints (zero-overlap open-bay gantry)
+    # Dual-Chassis 2-Stage Telescopic Slide & Inner Lift setpoints (zero-overlap open-bay gantry)
     INNER_LIFT_STOWED = 0.040   # stowed 4 cm clear above ground for normal driving
     INNER_LIFT_JACK = -0.342    # lifts Outer Chassis +34.2 cm straight up onto L2 (+4.2 cm margin)
     INNER_LIFT_BRIDGE = -0.300  # sets Outer Front Wheels gently onto L2 (z = 0.90 m)
     INNER_SLIDE_HOME = 0.000
-    INNER_SLIDE_FRONT = -0.215  # places Outer Front Wheels 6 cm onto L2 while CG stays inside 0.36x0.34m skid
-    INNER_SLIDE_FULL = -0.545   # glides all 4 Outer Wheels (rear hub 5 cm on L2) before retracting Inner Chassis
+    INNER_SLIDE_FRONT = -0.185  # places Outer Front Wheels 6 cm onto L2 while CG stays inside 0.32x0.28m skid
+    INNER_SLIDE_FULL = -0.490   # glides all 4 Outer Wheels (rear wheel 4.5 cm on L2) before retracting Inner Chassis
 
     def __init__(self) -> None:
         super().__init__('auto_builder')
@@ -196,24 +203,31 @@ class AutoBuilder(Node):
         self.sensors_logged = False
 
         self.has_joints = False
-        self.actual_lift = 0.0
+        self.actual_lift = 0.080
         self.actual_left_clamp = 0.0
         self.actual_right_clamp = 0.0
         self.actual_left_upper_clamp = 0.0
         self.actual_right_upper_clamp = 0.0
+        self.actual_inner_mid_slide = 0.0
         self.actual_inner_slide = 0.0
         self.actual_inner_lift = self.INNER_LIFT_STOWED
+        self.actual_fork_deploy = self.FORK_DEPLOY_STOWED
+        self.actual_camera_mast = self.CAM_MAST_STOWED
         self.wheel_rad = {'fl': 0.0, 'fr': 0.0, 'rl': 0.0, 'rr': 0.0}
         self.wheel_vel = {'fl': 0.0, 'fr': 0.0, 'rl': 0.0, 'rr': 0.0}
 
         # Actuator command states (smoothly slewed)
-        self.cmd_lift = 0.0
-        self.target_lift = 0.0
+        self.cmd_lift = 0.080
+        self.target_lift = 0.080
         self.target_clamp = 0.0
         self.cmd_inner_slide = self.INNER_SLIDE_HOME
         self.target_inner_slide = self.INNER_SLIDE_HOME
         self.cmd_inner_lift = self.INNER_LIFT_STOWED
         self.target_inner_lift = self.INNER_LIFT_STOWED
+        self.cmd_fork_deploy = self.FORK_DEPLOY_STOWED
+        self.target_fork_deploy = self.FORK_DEPLOY_STOWED
+        self.cmd_camera_mast = self.CAM_MAST_STOWED
+        self.target_camera_mast = self.CAM_MAST_STOWED
 
         # Jerk-limited S-curve WORLD-frame velocity state (prevents Coriolis lag while turning)
         self.cmd_wx = 0.0
@@ -268,8 +282,11 @@ class AutoBuilder(Node):
         self.cmd_pub = self.create_publisher(Twist, '/builder/cmd_vel', 10)
         self.lift_pub = self.create_publisher(Float64, '/builder/fork_lift/cmd_pos', 10)
         self.clamp_pub = self.create_publisher(Float64, '/builder/fork_clamp/cmd_pos', 10)
+        self.inner_mid_slide_pub = self.create_publisher(Float64, '/builder/inner_mid_slide/cmd_pos', 10)
         self.inner_slide_pub = self.create_publisher(Float64, '/builder/inner_slide/cmd_pos', 10)
         self.inner_lift_pub = self.create_publisher(Float64, '/builder/inner_lift/cmd_pos', 10)
+        self.fork_deploy_pub = self.create_publisher(Float64, '/builder/fork_deploy/cmd_pos', 10)
+        self.camera_mast_pub = self.create_publisher(Float64, '/builder/camera_mast/cmd_pos', 10)
         self.encoder_pub = self.create_publisher(Float64MultiArray, '/builder/wheel_encoders', 10)
         self.grasp_verified_pub = self.create_publisher(Bool, '/builder/grasp_verified', 10)
 
@@ -352,10 +369,16 @@ class AutoBuilder(Node):
                 self.actual_left_upper_clamp = float(pos)
             elif name == 'right_upper_fork_joint':
                 self.actual_right_upper_clamp = float(pos)
+            elif name == 'inner_mid_slide_joint':
+                self.actual_inner_mid_slide = float(pos)
             elif name == 'inner_slide_joint':
                 self.actual_inner_slide = float(pos)
             elif name == 'inner_lift_joint':
                 self.actual_inner_lift = float(pos)
+            elif name == 'fork_deploy_joint':
+                self.actual_fork_deploy = float(pos)
+            elif name == 'camera_mast_joint':
+                self.actual_camera_mast = float(pos)
             elif name in ('fl_wheel_joint', 'fr_wheel_joint', 'rl_wheel_joint', 'rr_wheel_joint'):
                 key = name[:2]
                 self.wheel_rad[key] = float(pos)
@@ -501,10 +524,16 @@ class AutoBuilder(Node):
             return current + (step if diff > 0.0 else -step)
 
         act_s = self._act_scale()
-        lift_rate = 0.50 if (self.target_lift < self.cmd_lift) else min(0.68 * act_s, 0.88)
-        self.cmd_lift = slew(self.cmd_lift, self.target_lift, lift_rate)
+        # Keep forks clear above motor mounts (>= 0.080 m) until fork_deploy is fully extended
+        eff_target_lift = self.target_lift
+        if self.actual_fork_deploy < -0.025 or self.cmd_fork_deploy < -0.025:
+            eff_target_lift = max(eff_target_lift, 0.080)
+        lift_rate = 0.50 if (eff_target_lift < self.cmd_lift) else min(0.68 * act_s, 0.88)
+        self.cmd_lift = slew(self.cmd_lift, eff_target_lift, lift_rate)
         self.cmd_inner_slide = slew(self.cmd_inner_slide, self.target_inner_slide, 0.44 * act_s)
         self.cmd_inner_lift = slew(self.cmd_inner_lift, self.target_inner_lift, 0.46 * act_s)
+        self.cmd_fork_deploy = slew(self.cmd_fork_deploy, self.target_fork_deploy, min(0.75 * act_s, 0.95))
+        self.cmd_camera_mast = slew(self.cmd_camera_mast, self.target_camera_mast, min(0.95 * act_s, 1.20))
 
         m = Float64()
         m.data = float(self.cmd_lift)
@@ -514,13 +543,27 @@ class AutoBuilder(Node):
         c.data = float(self.target_clamp)
         self.clamp_pub.publish(c)
 
+        # Split inner slide equally across the 2 zero-overlap telescopic stages
+        stage_slide = 0.5 * float(self.cmd_inner_slide)
+        msl = Float64()
+        msl.data = stage_slide
+        self.inner_mid_slide_pub.publish(msl)
+
         sl = Float64()
-        sl.data = float(self.cmd_inner_slide)
+        sl.data = stage_slide
         self.inner_slide_pub.publish(sl)
 
         il = Float64()
         il.data = float(self.cmd_inner_lift)
         self.inner_lift_pub.publish(il)
+
+        fd = Float64()
+        fd.data = float(self.cmd_fork_deploy)
+        self.fork_deploy_pub.publish(fd)
+
+        cm = Float64()
+        cm.data = float(self.cmd_camera_mast)
+        self.camera_mast_pub.publish(cm)
 
     # ==================== PERCEPTION & GRASP VERIFICATION ====================
 
@@ -563,9 +606,9 @@ class AutoBuilder(Node):
         det_x = face_x + s * 0.175
         det_y = 0.5 * (ys[0] + ys[-1])
 
-        # Clamp within barrier-safe Transfer Area bounds (BR ±0.372 m wheel spheres clear [-1.80, -0.80] by 16 mm)
+        # Clamp within barrier-safe Transfer Area bounds (BR ±0.343 m wheel spheres clear [-1.80, -0.80] by >=17 mm)
         det_x = s * clamp(abs(det_x), 3.18, 3.82)
-        det_y = clamp(det_y, -1.412, -1.188)
+        det_y = clamp(det_y, -1.440, -1.160)
 
         # Reject gross outliers (> 0.28 m from nominal)
         if math.hypot(det_x - nominal_x, det_y - nominal_y) > 0.28:
@@ -781,25 +824,54 @@ class AutoBuilder(Node):
         s_empty = self.speed_scale
         v_sprint = min(1.25 * s_empty, 4.2)
         v_corner = min(0.75 * min(s_empty, 2.0), 1.45)
-        v_ramp = min(1.05 * s_empty, 3.2)
+        v_ramp = min(0.60 * s_empty, 1.50)
 
-        # Wait briefly so TR pulls cleanly clear of the narrow [-5.50, -4.00] start corridor
+        # Wait briefly so TR pulls cleanly clear of the narrow [-5.50, -4.00] start corridor while deploying compact forks/mast
         startup_wait = max(self.start_delay, 1.6 / min(self.speed_scale, 2.5))
         self.mission_start_time = self._now_sec()
         self.steps = [
             Step(
                 kind='forks',
-                label=f'[BR {team_name}] Raise forks for ramp clearance & let TR clear start zone',
+                label=f'[BR {team_name}] Deploy compact forks/camera, raise for ramp clearance & let TR clear start zone',
                 lift=self.LIFT_RAMP,
                 clamp_pos=self.CLAMP_OPEN,
+                deploy_startup=True,
                 wait_sec=startup_wait,
             ),
             Step(
                 kind='holo_move',
-                label='[BR] Sprint North along corridor toward Ramp lane (holding heading)',
+                label='[BR] Shift West into clear outer corridor south of stairs_red (x=-4.72, y=-3.20)',
                 x0=self.x,
                 y0=self.y,
-                x=s * 4.35,
+                x=s * 4.72,
+                y=-3.20,
+                yaw=math.pi / 2.0,
+                speed=v_sprint,
+                corner_speed=v_sprint * 0.85,
+                tol=0.14,
+                match_yaw=True,
+                stop_at_end=False,
+            ),
+            Step(
+                kind='holo_move',
+                label='[BR] Pass stairs_red safely with >0.37 m lateral clearance (x=-4.72, y=-1.20)',
+                x0=s * 4.72,
+                y0=-3.20,
+                x=s * 4.72,
+                y=-1.20,
+                yaw=math.pi / 2.0,
+                speed=v_sprint,
+                corner_speed=v_sprint * 0.85,
+                tol=0.16,
+                match_yaw=True,
+                stop_at_end=False,
+            ),
+            Step(
+                kind='holo_move',
+                label='[BR] Sprint North along corridor toward Ramp lane (holding heading)',
+                x0=s * 4.72,
+                y0=-1.20,
+                x=s * 4.55,
                 y=2.20,
                 yaw=math.pi / 2.0,
                 speed=v_sprint,
@@ -863,6 +935,7 @@ class AutoBuilder(Node):
                 yaw_tol=0.05,
                 match_yaw=True,
                 stop_at_end=True,
+                gentle_accel=True,
             ),
             Step(
                 kind='holo_move',
@@ -916,7 +989,7 @@ class AutoBuilder(Node):
         s = self.team_sign
         sid = int(stack['id'])
         sx = float(stack['x'])
-        sy = clamp(float(stack['y']), -1.412, -1.188)
+        sy = clamp(float(stack['y']), -1.440, -1.160)
         face_transfer_yaw = math.pi if s < 0.0 else 0.0
         engage_x = sx - s * self.GRIP_OFFSET
         wait_x = s * 2.26
@@ -1462,7 +1535,12 @@ class AutoBuilder(Node):
         if step.kind == 'forks':
             self.target_lift = step.lift
             self.target_clamp = step.clamp_pos
+            if step.deploy_startup:
+                self.target_fork_deploy = self.FORK_DEPLOY_OUT
+                self.target_camera_mast = self.CAM_MAST_DEPLOYED
         elif step.kind == 'climb_step':
+            # Stow telescopic camera mast before L2 climb so Rule 11.7 <= 1200 mm height holds throughout climb
+            self.target_camera_mast = self.CAM_MAST_STOWED
             self.climb_phase = 'approach'
             self.phase_enter_time = self.step_start_time
         self.get_logger().info(
@@ -1673,7 +1751,13 @@ class AutoBuilder(Node):
                 return
             lift_ok = (not self.has_joints) or (abs(self.actual_lift - step.lift) <= 0.022)
             cmd_ok = abs(self.cmd_lift - step.lift) <= 0.002
-            if elapsed >= step.wait_sec and ((lift_ok and cmd_ok) or elapsed >= step.wait_sec + 1.2):
+            deploy_ok = True
+            if step.deploy_startup and self.has_joints:
+                deploy_ok = (
+                    abs(self.actual_fork_deploy - self.FORK_DEPLOY_OUT) <= 0.015
+                    and abs(self.actual_camera_mast - self.CAM_MAST_DEPLOYED) <= 0.025
+                )
+            if elapsed >= step.wait_sec and ((lift_ok and cmd_ok and deploy_ok) or elapsed >= step.wait_sec + 1.2):
                 self._advance()
             return
 
@@ -1733,11 +1817,13 @@ class AutoBuilder(Node):
                 pos_done = (dist <= step.tol) or (seg_len > 0.05 and along_rem <= step.tol and abs(cte) <= max(0.24, step.tol * 1.5))
                 ready_to_advance = (pos_done and (not step.match_yaw or abs(yaw_err) <= max(step.yaw_tol, 0.25))) or (seg_len > 0.05 and along_rem <= 0.0 and abs(cte) < 0.45)
 
+            use_gentle = step.carrying or step.gentle_accel
+
             if ready_to_advance or tof_done:
                 if not step.stop_at_end:
                     self._advance()
                     return
-                self._publish_smooth_cmd(0.0, 0.0, 0.0, step.carrying)
+                self._publish_smooth_cmd(0.0, 0.0, 0.0, use_gentle)
                 if math.hypot(self.cmd_wx, self.cmd_wy) <= 0.07 or (elapsed > 0.20 and abs(self.cmd_wx) + abs(self.cmd_wy) < 0.14):
                     if self.settle_start_time is None:
                         self.settle_start_time = now
@@ -1746,7 +1832,7 @@ class AutoBuilder(Node):
                 return
 
             self.settle_start_time = None
-            a_lin, j_lin, a_ang, _ = self._motion_limits(step.carrying)
+            a_lin, j_lin, a_ang, _ = self._motion_limits(use_gentle)
             tau_j = min(0.18, 0.5 * a_lin / max(j_lin, 1e-6))
             a_dec = 0.62 * a_lin
 
@@ -1780,7 +1866,7 @@ class AutoBuilder(Node):
             else:
                 wz_des = 0.0
 
-            self._publish_smooth_cmd(wx_des, wy_des, wz_des, step.carrying)
+            self._publish_smooth_cmd(wx_des, wy_des, wz_des, use_gentle)
             return
 
         if step.kind == 'climb_step':
@@ -1798,21 +1884,27 @@ class AutoBuilder(Node):
             phase_elapsed = now - (self.phase_enter_time or now)
             slide_sync_vx = 0.94 * (0.44 * self._act_scale())
 
+            actual_total_slide = self.actual_inner_mid_slide + self.actual_inner_slide
+
             if phase_elapsed >= 8.0 and now - self.last_watch_time >= 3.0:
                 self.last_watch_time = now
                 self.get_logger().info(
                     f'[BR ClimbWatch] phase={self.climb_phase} t={phase_elapsed:.1f}s '
                     f'pos=({self.x:+.3f},{self.y:+.3f},{self.z:+.3f}) pitch={math.degrees(self.pitch):+.1f} '
-                    f'past_wall={past_wall:+.3f} inner_lift={self.actual_inner_lift:+.3f} inner_slide={self.actual_inner_slide:+.3f}'
+                    f'past_wall={past_wall:+.3f} inner_lift={self.actual_inner_lift:+.3f} inner_slide={actual_total_slide:+.3f}'
                 )
 
             if self.climb_phase == 'approach':
-                # Drive until mast (+0.2875 m) clears L2 wall (-1.500 m) by 2.75 cm (past_wall = -0.315)
-                vx_app = clamp(3.0 * (-0.315 - past_wall), 0.14, min(0.45 * self._act_scale(), 0.70))
-                wx_app = vx_app * fx + vy_corr * lx
-                wy_app = vx_app * fy + vy_corr * ly
-                self._publish_smooth_cmd(wx_app, wy_app, wz, step.carrying)
-                if past_wall >= -0.315:
+                self.target_camera_mast = self.CAM_MAST_STOWED
+                # Drive until mast (+0.239 m) clears L2 wall (-1.500 m) by 2.6 cm (past_wall = -0.265)
+                if past_wall < -0.265:
+                    vx_app = clamp(3.0 * (-0.265 - past_wall), 0.14, min(0.45 * self._act_scale(), 0.70))
+                    wx_app = vx_app * fx + vy_corr * lx
+                    wy_app = vx_app * fy + vy_corr * ly
+                    self._publish_smooth_cmd(wx_app, wy_app, wz, step.carrying)
+                else:
+                    self._publish_smooth_cmd(0.0, 0.0, 0.0, step.carrying)
+                if past_wall >= -0.265 and self.actual_camera_mast <= 0.020:
                     self._publish_smooth_cmd(0.0, 0.0, 0.0, step.carrying)
                     self.target_inner_lift = self.INNER_LIFT_JACK
                     self.climb_phase = 'jack_up'
@@ -1847,7 +1939,7 @@ class AutoBuilder(Node):
                 self._publish_smooth_cmd(0.0, 0.0, 0.0, step.carrying)
                 if (
                     abs(self.cmd_inner_slide - self.INNER_SLIDE_FRONT) <= 0.002
-                    and abs(self.actual_inner_slide - self.INNER_SLIDE_FRONT) <= 0.020
+                    and abs(actual_total_slide - self.INNER_SLIDE_FRONT) <= 0.020
                     and phase_elapsed >= 0.06
                 ):
                     self.target_inner_lift = self.INNER_LIFT_BRIDGE
@@ -1882,7 +1974,7 @@ class AutoBuilder(Node):
                     self.cmd_awx = self.cmd_awy = self.cmd_awz = 0.0
                 if (
                     not still_sliding
-                    and abs(self.actual_inner_slide - self.INNER_SLIDE_FULL) <= 0.025
+                    and abs(actual_total_slide - self.INNER_SLIDE_FULL) <= 0.025
                     and phase_elapsed >= 0.08
                 ):
                     self.cmd_wx = self.cmd_wy = self.cmd_wz = 0.0
@@ -1914,9 +2006,10 @@ class AutoBuilder(Node):
                 self._publish_cmd(0.0, 0.0, 0.0)
                 if (
                     abs(self.cmd_inner_slide - self.INNER_SLIDE_HOME) <= 0.002
-                    and abs(self.actual_inner_slide - self.INNER_SLIDE_HOME) <= 0.020
+                    and abs(actual_total_slide - self.INNER_SLIDE_HOME) <= 0.020
                     and phase_elapsed >= 0.06
                 ):
+                    self.target_camera_mast = self.CAM_MAST_DEPLOYED
                     ok, detail = self._verify_dual_block_grasp()
                     self.get_logger().info(
                         f'[BR Dual-Chassis] Level 2 climb complete! '

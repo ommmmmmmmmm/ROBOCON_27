@@ -144,6 +144,12 @@
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
 
+- ros_topic_name: "/builder/inner_mid_slide/cmd_pos"
+  gz_topic_name: "/builder/inner_mid_slide/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
 - ros_topic_name: "/builder/inner_slide/cmd_pos"
   gz_topic_name: "/builder/inner_slide/cmd_pos"
   ros_type_name: "std_msgs/msg/Float64"
@@ -152,6 +158,18 @@
 
 - ros_topic_name: "/builder/inner_lift/cmd_pos"
   gz_topic_name: "/builder/inner_lift/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/builder/fork_deploy/cmd_pos"
+  gz_topic_name: "/builder/fork_deploy/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/builder/camera_mast/cmd_pos"
+  gz_topic_name: "/builder/camera_mast/cmd_pos"
   ros_type_name: "std_msgs/msg/Float64"
   gz_type_name: "gz.msgs.Double"
   direction: ROS_TO_GZ
