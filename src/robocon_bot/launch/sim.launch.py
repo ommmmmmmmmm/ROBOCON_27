@@ -55,6 +55,11 @@ def generate_launch_description():
         default_value='2',
         description='Number of 2-block stacks to deliver and place (1-4).',
     )
+    num_sky_blocks_arg = DeclareLaunchArgument(
+        'num_sky_blocks',
+        default_value='1',
+        description='Number of Sky Blocks to place on top of Earth Block towers (0-1).',
+    )
     team_arg = DeclareLaunchArgument(
         'team',
         default_value='auto',
@@ -80,6 +85,7 @@ def generate_launch_description():
     builder_yaw = LaunchConfiguration('builder_yaw')
     auto_enabled = LaunchConfiguration('auto')
     num_stacks = LaunchConfiguration('num_stacks')
+    num_sky_blocks = LaunchConfiguration('num_sky_blocks')
     team = LaunchConfiguration('team')
     speed_scale = LaunchConfiguration('speed_scale')
 
@@ -188,6 +194,7 @@ def generate_launch_description():
         parameters=[{
             'use_sim_time': True,
             'num_stacks': ParameterValue(num_stacks, value_type=int),
+            'num_sky_blocks': ParameterValue(num_sky_blocks, value_type=int),
             'team': team,
             'wait_for_builder': ParameterValue(spawn_builder, value_type=bool),
             'speed_scale': ParameterValue(speed_scale, value_type=float),
@@ -204,6 +211,7 @@ def generate_launch_description():
         parameters=[{
             'use_sim_time': True,
             'num_stacks': ParameterValue(num_stacks, value_type=int),
+            'num_sky_blocks': ParameterValue(num_sky_blocks, value_type=int),
             'team': team,
             'speed_scale': ParameterValue(speed_scale, value_type=float),
         }],
@@ -226,6 +234,7 @@ def generate_launch_description():
         builder_yaw_arg,
         auto_arg,
         num_stacks_arg,
+        num_sky_blocks_arg,
         team_arg,
         speed_scale_arg,
         gz_sim,

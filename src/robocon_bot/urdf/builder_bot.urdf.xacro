@@ -626,7 +626,7 @@
     <child link="fork_carriage_link"/>
     <origin xyz="${mast_x + 0.026} 0 ${0.055 - base_z}" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
-    <limit lower="0.0" upper="0.40" effort="340.0" velocity="1.00"/>
+    <limit lower="-0.045" upper="0.85" effort="340.0" velocity="1.00"/>
     <dynamics damping="6.0" friction="0.2"/>
   </joint>
 
@@ -712,7 +712,7 @@
       <child link="${prefix}_fork_link"/>
       <origin xyz="0.0 ${y_sign * fork_open_y} 0.105" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
-      <limit lower="0.0" upper="0.165" effort="450.0" velocity="0.80"/>
+      <limit lower="0.0" upper="0.185" effort="450.0" velocity="0.80"/>
       <dynamics damping="3.5" friction="0.1"/>
     </joint>
 
@@ -779,7 +779,7 @@
       <child link="${prefix}_upper_fork_link"/>
       <origin xyz="0.0 ${y_sign * fork_open_y} ${0.105 + upper_fork_z}" rpy="0 0 0"/>
       <axis xyz="0 ${-y_sign} 0"/>
-      <limit lower="0.0" upper="0.165" effort="450.0" velocity="0.80"/>
+      <limit lower="0.0" upper="0.185" effort="450.0" velocity="0.80"/>
       <dynamics damping="3.5" friction="0.1"/>
     </joint>
 

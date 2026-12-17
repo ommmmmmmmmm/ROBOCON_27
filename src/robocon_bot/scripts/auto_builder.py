@@ -116,6 +116,8 @@ class Step:
     go_to_l2: bool = False
     spot_x: float = 0.0
     spot_y: float = 0.0
+    block_type: str = 'earth'
+    use_tof_stop: bool = False
 
 
 class AutoBuilder(Node):
@@ -133,7 +135,11 @@ class AutoBuilder(Node):
     CLAMP_OPEN = 0.000        # 472 mm inner pad-to-pad opening (6.1 cm clearance per side on 350 mm block)
     CLAMP_APPROACH = 0.000
     CLAMP_EARTH = 0.132       # unsaturated high-stiffness dual-tier grip (270 N < 380 N) with strong self-centering
+    CLAMP_SKY = 0.178         # unsaturated grip on 200 mm Sky Block (contact at 0.136 m -> ~160 N)
+    EARTH_BLOCK_HEIGHT = 0.350
+    SKY_CLEARANCE = 0.100     # 10 cm vertical clearance above Earth Block stack top before lowering Sky Block
     LIFT_FLOOR = 0.000
+    LIFT_SKY_PICKUP = -0.040  # centers lower fork (0.120 m) on 200 mm Sky Block COM (0.100 m)
     LIFT_PLACE = 0.015        # soft touchdown height to avoid cantilever jacking while clamped
     LIFT_CARRY = 0.150        # low CG carry height on flat L1/L2 (clears 8 cm dividers)
     LIFT_RAMP = 0.200         # clears ramp bottom transition
@@ -165,11 +171,18 @@ class AutoBuilder(Node):
 
         self.declare_parameter('team', 'auto')
         self.declare_parameter('num_stacks', 2)
+        self.declare_parameter('num_sky_blocks', 1)
         self.declare_parameter('start_delay', 0.15)
         self.declare_parameter('speed_scale', 2.5)
 
         self.team_param = str(self.get_parameter('team').value).lower()
         self.num_stacks = int(clamp(int(self.get_parameter('num_stacks').value), 1, 4))
+        raw_sky_blocks = int(self.get_parameter('num_sky_blocks').value)
+        if raw_sky_blocks > 1:
+            self.get_logger().warn(
+                f'num_sky_blocks={raw_sky_blocks} requested, capping to 1 until L2->L1 descent is supported.'
+            )
+        self.num_sky_blocks = min(int(clamp(raw_sky_blocks, 0, 1)), self.num_stacks)
         self.start_delay = float(self.get_parameter('start_delay').value)
         self.speed_scale = float(clamp(float(self.get_parameter('speed_scale').value), 0.5, 6.0))
 
@@ -248,7 +261,10 @@ class AutoBuilder(Node):
         self.available_stacks: list[dict] = []
         self.handled_stack_ids: set[int] = set()
         self.occupied_spots: set[tuple[float, float]] = set()
+        self.spot_towers: dict[tuple[float, float], dict] = {}
         self.stacks_placed = 0
+        self.sky_blocks_placed = 0
+        self.on_l2 = False
 
         # Perception & grasp verification state
         self.detected_stack_marker: tuple[float, float, float] | None = None
@@ -431,7 +447,7 @@ class AutoBuilder(Node):
         max_force = 0.0
         for c in msg.contacts:
             for col_name in (c.collision1.name, c.collision2.name):
-                if 'earth_block_' in col_name:
+                if 'earth_block_' in col_name or 'sky_block_' in col_name:
                     blocks.add(col_name.split('::', 1)[0])
             for w in c.wrenches:
                 f1 = math.sqrt(
@@ -567,8 +583,10 @@ class AutoBuilder(Node):
 
     # ==================== PERCEPTION & GRASP VERIFICATION ====================
 
-    def _detect_transfer_stack(self, nominal_x: float, nominal_y: float) -> tuple[float, float] | None:
-        """Detect actual Earth Block stack (x, y) in Transfer Area via 2D LiDAR to compensate TR offset."""
+    def _detect_transfer_stack(
+        self, nominal_x: float, nominal_y: float, half_width: float = 0.175
+    ) -> tuple[float, float] | None:
+        """Detect actual block/stack (x, y) in Transfer Area via 2D LiDAR to compensate TR offset."""
         if not self.has_scan or self.latest_scan is None:
             return None
 
@@ -602,8 +620,8 @@ class AutoBuilder(Node):
         xs = sorted(px for px, _ in front_pts)
         ys = sorted(py for _, py in front_pts)
         face_x = xs[len(xs) // 2]
-        # Block center is half-width (0.175 m) deeper into Transfer Area than the front face
-        det_x = face_x + s * 0.175
+        # Block center is half-width (0.175 m Earth / 0.100 m Sky) deeper into Transfer Area than the front face
+        det_x = face_x + s * half_width
         det_y = 0.5 * (ys[0] + ys[-1])
 
         # Clamp within barrier-safe Transfer Area bounds (BR ±0.343 m wheel spheres clear [-1.80, -0.80] by >=17 mm)
@@ -623,8 +641,8 @@ class AutoBuilder(Node):
             return blocks
         return set()
 
-    def _verify_dual_block_grasp(self) -> tuple[bool, str]:
-        """Prove BOTH distinct Earth Blocks are physically pinched in BR's dual-tier forks."""
+    def _verify_dual_block_grasp(self, block_type: str = 'earth') -> tuple[bool, str]:
+        """Prove target block(s) are physically pinched in BR's forks."""
         now = self._now_sec()
         if not (self.has_joints and self.has_lower_grip and self.has_upper_grip):
             return False, (
@@ -634,6 +652,22 @@ class AutoBuilder(Node):
 
         ll = self._active_pad_blocks('left_lower', now)
         rl = self._active_pad_blocks('right_lower', now)
+        low_avg = 0.5 * (self.actual_left_clamp + self.actual_right_clamp)
+        low_diff = abs(self.actual_left_clamp - self.actual_right_clamp)
+
+        if block_type == 'sky':
+            sky_pinched = sorted(b for b in (ll & rl) if 'sky_block_' in b)
+            # 200 mm Sky Block makes contact at ~0.136 m per fork on BR
+            width_ok = (0.116 <= low_avg <= 0.156) and (low_diff <= 0.042)
+            ok = bool(sky_pinched) and width_ok
+            blk_str = sky_pinched[0] if sky_pinched else f'NONE(LL={sorted(ll)},RL={sorted(rl)})'
+            detail = (
+                f'sky=({blk_str}), '
+                f'lower_tof={self.lower_grip_range:.3f}m, '
+                f'forks=L({self.actual_left_clamp:.3f},{self.actual_right_clamp:.3f})'
+            )
+            return ok, detail
+
         lu = self._active_pad_blocks('left_upper', now)
         ru = self._active_pad_blocks('right_upper', now)
 
@@ -649,8 +683,6 @@ class AutoBuilder(Node):
             if distinct_pair is not None:
                 break
 
-        low_avg = 0.5 * (self.actual_left_clamp + self.actual_right_clamp)
-        low_diff = abs(self.actual_left_clamp - self.actual_right_clamp)
         up_avg = 0.5 * (self.actual_left_upper_clamp + self.actual_right_upper_clamp)
         up_diff = abs(self.actual_left_upper_clamp - self.actual_right_upper_clamp)
         # 350 mm block makes contact at ~0.060 m per fork (empty air closes to 0.150 m)
@@ -984,20 +1016,55 @@ class AutoBuilder(Node):
                 return cx, cy
         raise RuntimeError(f'No free Building Spots remaining on {"L2" if go_to_l2 else "L1"}!')
 
+    def _select_sky_target_tower(self) -> tuple[tuple[float, float], dict]:
+        """Select a placed Earth Block tower without a Sky Block yet, preferring BR's current level."""
+        candidates = [
+            (key, tower)
+            for key, tower in self.spot_towers.items()
+            if tower['earth_count'] >= 1 and tower['sky_count'] == 0
+        ]
+        if not candidates:
+            raise RuntimeError('No Earth Block tower available for Sky Block placement!')
+        candidates.sort(key=lambda item: (item[1]['go_to_l2'] != self.on_l2, item[1]['go_to_l2']))
+        return candidates[0]
+
     def _plan_stack_delivery(self, stack: dict) -> None:
-        """Build holonomic sensor-guided pickup, 4-pad grasp verify, and tile-detected placement plan."""
+        """Build holonomic sensor-guided pickup, grasp verify, and placement plan for Earth or Sky Blocks."""
         s = self.team_sign
         sid = int(stack['id'])
+        btype = str(stack.get('type', 'earth'))
+        is_sky = (btype == 'sky')
+        clamp_cmd = self.CLAMP_SKY if is_sky else self.CLAMP_EARTH
         sx = float(stack['x'])
         sy = clamp(float(stack['y']), -1.440, -1.160)
         face_transfer_yaw = math.pi if s < 0.0 else 0.0
         engage_x = sx - s * self.GRIP_OFFSET
         wait_x = s * 2.26
 
-        order = self.stacks_placed
-        go_to_l2 = (order % 2 == 1)
-        spot_x, spot_y = self._select_building_spot(order, go_to_l2, s)
-        self.occupied_spots.add((round(spot_x, 2), round(spot_y, 2)))
+        if not is_sky:
+            order = self.stacks_placed
+            go_to_l2 = (order % 2 == 1)
+            spot_x, spot_y = self._select_building_spot(order, go_to_l2, s)
+            spot_key = (round(spot_x, 2), round(spot_y, 2))
+            self.occupied_spots.add(spot_key)
+            self.spot_towers[spot_key] = {
+                'x': spot_x,
+                'y': spot_y,
+                'go_to_l2': go_to_l2,
+                'earth_count': 2,
+                'sky_count': 0,
+            }
+            lift_approach = self.LIFT_CARRY
+            lift_place = self.LIFT_PLACE
+        else:
+            spot_key, tower = self._select_sky_target_tower()
+            spot_x = float(tower['x'])
+            spot_y = float(tower['y'])
+            go_to_l2 = bool(tower['go_to_l2']) and (not self.on_l2)
+            stack_top_z = int(tower['earth_count']) * self.EARTH_BLOCK_HEIGHT
+            lift_approach = stack_top_z + self.LIFT_SKY_PICKUP + self.SKY_CLEARANCE
+            lift_place = stack_top_z + self.LIFT_SKY_PICKUP + self.LIFT_PLACE
+
         self.grasp_retries = 0
         self.grasp_drop_warned = False
 
@@ -1009,26 +1076,28 @@ class AutoBuilder(Node):
         v_ret = min(1.15 * s_empty, 3.2)
 
         plan: list[Step] = []
-        plan.append(Step(kind='set_busy', label=f'[BR Stack {sid}] Reserve Transfer Area', flag_value=True))
+        plan.append(Step(kind='set_busy', label=f'[BR Stack {sid}] Reserve Transfer Area', flag_value=True, block_type=btype))
         plan.append(Step(
             kind='forks',
             label=f'[BR Stack {sid}] Lower & open dual-tier forks wide (470 mm)',
-            lift=self.LIFT_FLOOR,
+            lift=self.LIFT_SKY_PICKUP if is_sky else self.LIFT_FLOOR,
             clamp_pos=self.CLAMP_OPEN,
             wait_sec=0.10,
+            block_type=btype,
         ))
-        # Detect actual stack pose via LiDAR & compensate any TR placement error!
+        # Detect actual block/stack pose via LiDAR & compensate any TR placement error!
         plan.append(Step(
             kind='detect_transfer_stack',
-            label=f'[BR Stack {sid}] LiDAR detect stack & compensate TR placement offset',
+            label=f'[BR Stack {sid}] LiDAR detect {"Sky Block" if is_sky else "stack"} & compensate TR offset',
             x=sx,
             y=sy,
             yaw=face_transfer_yaw,
             stack_id=sid,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='holo_move',
-            label=f'[BR Stack {sid}] Holonomic strafe on L1 to detected stack y={sy:.2f}',
+            label=f'[BR Stack {sid}] Holonomic strafe on L1 to detected {"Sky Block" if is_sky else "stack"} y={sy:.2f}',
             x0=self.x,
             y0=self.y,
             x=wait_x,
@@ -1039,10 +1108,11 @@ class AutoBuilder(Node):
             yaw_tol=0.022,
             match_yaw=True,
             stop_at_end=True,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='line',
-            label=f'[BR Stack {sid}] Drive into stacked blocks at ({sx:.2f}, {sy:.2f})',
+            label=f'[BR Stack {sid}] Drive into {"Sky Block" if is_sky else "stacked blocks"} at ({sx:.2f}, {sy:.2f})',
             x0=wait_x,
             y0=sy,
             x=engage_x,
@@ -1053,18 +1123,21 @@ class AutoBuilder(Node):
             yaw_tol=0.022,
             match_yaw=True,
             stop_at_end=True,
+            block_type=btype,
+            use_tof_stop=True,
         ))
         plan.append(Step(
             kind='forks',
-            label=f'[BR Stack {sid}] Clamp both stacked Earth Blocks',
-            lift=self.LIFT_FLOOR,
-            clamp_pos=self.CLAMP_EARTH,
+            label=f'[BR Stack {sid}] Clamp {"200 mm Sky Block" if is_sky else "both stacked Earth Blocks"}',
+            lift=self.LIFT_SKY_PICKUP if is_sky else self.LIFT_FLOOR,
+            clamp_pos=clamp_cmd,
             wait_sec=0.18,
             carrying=True,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='verify_dual_grasp',
-            label=f'[BR Stack {sid}] Verify BOTH blocks physically pinched (pre-lift)',
+            label=f'[BR Stack {sid}] Verify {"Sky Block" if is_sky else "BOTH blocks"} physically pinched (pre-lift)',
             x=sx,
             y=sy,
             yaw=face_transfer_yaw,
@@ -1073,18 +1146,20 @@ class AutoBuilder(Node):
             go_to_l2=go_to_l2,
             spot_x=spot_x,
             spot_y=spot_y,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='forks',
-            label=f'[BR Stack {sid}] Lift stack to carry height ({self.LIFT_CARRY:.2f} m)',
+            label=f'[BR Stack {sid}] Lift {"Sky Block" if is_sky else "stack"} to carry height ({self.LIFT_CARRY:.2f} m)',
             lift=self.LIFT_CARRY,
-            clamp_pos=self.CLAMP_EARTH,
+            clamp_pos=clamp_cmd,
             wait_sec=0.14,
             carrying=True,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='verify_dual_grasp',
-            label=f'[BR Stack {sid}] Post-lift grasp check (confirm 2 distinct blocks held)',
+            label=f'[BR Stack {sid}] Post-lift grasp check',
             x=sx,
             y=sy,
             yaw=face_transfer_yaw,
@@ -1093,6 +1168,7 @@ class AutoBuilder(Node):
             go_to_l2=go_to_l2,
             spot_x=spot_x,
             spot_y=spot_y,
+            block_type=btype,
         ))
         plan.append(Step(
             kind='line',
@@ -1110,10 +1186,11 @@ class AutoBuilder(Node):
             stop_at_end=False,
             reverse=True,
             carrying=True,
+            block_type=btype,
         ))
-        plan.append(Step(kind='set_busy', label=f'[BR Stack {sid}] Release Transfer Area for TR', flag_value=False))
+        plan.append(Step(kind='set_busy', label=f'[BR Stack {sid}] Release Transfer Area for TR', flag_value=False, block_type=btype))
 
-        if not go_to_l2:
+        if not go_to_l2 and not self.on_l2:
             # Place on Level 1 green Building Spot (default order 0 -> L1 Shared Front (0.00, -2.66))
             if abs(spot_x) < 0.25 and spot_y < -2.4:
                 clear_x, clear_y = s * 2.05, -2.28
@@ -1139,6 +1216,7 @@ class AutoBuilder(Node):
                 match_yaw=True,
                 stop_at_end=False,
                 carrying=True,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='holo_move',
@@ -1154,49 +1232,65 @@ class AutoBuilder(Node):
                 match_yaw=True,
                 stop_at_end=True,
                 carrying=True,
+                block_type=btype,
             ))
-            plan.append(Step(
-                kind='detect_building_tile',
-                label=f'[BR Stack {sid}] Camera detect L1 green Building Spot tile',
-                spot_x=spot_x,
-                spot_y=spot_y,
-                target_z=0.60,
-                carrying=True,
-                stack_id=sid,
-            ))
+            if not is_sky:
+                plan.append(Step(
+                    kind='detect_building_tile',
+                    label=f'[BR Stack {sid}] Camera detect L1 green Building Spot tile',
+                    spot_x=spot_x,
+                    spot_y=spot_y,
+                    target_z=0.60,
+                    carrying=True,
+                    stack_id=sid,
+                    block_type=btype,
+                ))
+            else:
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[BR Stack {sid}] Raise Sky Block clear above L1 Earth tower ({lift_approach:.2f} m)',
+                    lift=lift_approach,
+                    clamp_pos=clamp_cmd,
+                    wait_sec=0.22,
+                    carrying=True,
+                    block_type=btype,
+                ))
             plan.append(Step(
                 kind='line',
-                label=f'[BR Stack {sid}] Position stack onto detected L1 Building Spot',
+                label=f'[BR Stack {sid}] Position {"Sky Block" if is_sky else "stack"} onto L1 Building Spot',
                 x0=stage_x,
                 y0=stage_y,
                 x=place_x,
                 y=place_y,
                 yaw=diag_yaw,
-                speed=min(0.62 * min(s_carry, 2.0), 1.20),
+                speed=min((0.48 if is_sky else 0.62) * min(s_carry, 2.0), 1.20),
                 tol=0.015,
                 yaw_tol=0.022,
                 match_yaw=True,
                 stop_at_end=True,
                 carrying=True,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='forks',
-                label=f'[BR Stack {sid}] Lower stack onto L1 Building Spot (z=0.60 m)',
-                lift=self.LIFT_PLACE,
-                clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.16,
+                label=f'[BR Stack {sid}] Lower {"Sky Block" if is_sky else "stack"} onto L1 {"Earth tower" if is_sky else "Building Spot"} (lift={lift_place:.3f} m)',
+                lift=lift_place,
+                clamp_pos=clamp_cmd,
+                wait_sec=0.18 if is_sky else 0.16,
                 carrying=True,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='forks',
                 label=f'[BR Stack {sid}] Release forks on L1 Building Spot',
-                lift=self.LIFT_PLACE,
+                lift=lift_place,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.12,
+                wait_sec=0.30 if is_sky else 0.12,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='line',
-                label=f'[BR Stack {sid}] Back clear of placed L1 tower foundation',
+                label=f'[BR Stack {sid}] Back clear of placed L1 {"Sky Block" if is_sky else "tower foundation"}',
                 x0=place_x,
                 y0=place_y,
                 x=stage_x,
@@ -1206,9 +1300,19 @@ class AutoBuilder(Node):
                 corner_speed=min(0.70 * min(s_empty, 2.0), 1.4),
                 tol=0.08,
                 match_yaw=True,
-                stop_at_end=False,
+                stop_at_end=is_sky,
                 reverse=True,
+                block_type=btype,
             ))
+            if is_sky:
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[BR Stack {sid}] Lower forks after clearing L1 tower',
+                    lift=self.LIFT_FLOOR,
+                    clamp_pos=self.CLAMP_OPEN,
+                    wait_sec=0.12,
+                    block_type=btype,
+                ))
             plan.append(Step(
                 kind='holo_move',
                 label=f'[BR Stack {sid}] Holonomic return to L1 waiting spot beside Transfer Area',
@@ -1222,6 +1326,7 @@ class AutoBuilder(Node):
                 yaw_tol=0.025,
                 match_yaw=True,
                 stop_at_end=True,
+                block_type=btype,
             ))
         else:
             # Climb 300 mm step onto Level 2 (z = 0.90 m) & place on spot (order 1 -> L2 SE (+1.25, -1.25))
@@ -1236,39 +1341,43 @@ class AutoBuilder(Node):
             place_x = spot_x - math.cos(diag_yaw) * self.GRIP_OFFSET
             place_y = spot_y - math.sin(diag_yaw) * self.GRIP_OFFSET
 
-            plan.append(Step(
-                kind='holo_move',
-                label=f'[BR Stack {sid}] Holonomic glide to L2 climb lane ({l2_stage_x:.2f}, {climb_y:.2f})',
-                x0=wait_x,
-                y0=sy,
-                x=l2_stage_x,
-                y=climb_y,
-                yaw=climb_yaw,
-                speed=v_carry,
-                tol=0.035,
-                yaw_tol=0.022,
-                match_yaw=True,
-                stop_at_end=True,
-                carrying=True,
-            ))
-            plan.append(Step(
-                kind='forks',
-                label=f'[BR Stack {sid}] Raise stack clear of 300 mm L2 wall ({self.LIFT_CLIMB_L2:.2f} m)',
-                lift=self.LIFT_CLIMB_L2,
-                clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.22,
-                carrying=True,
-            ))
-            plan.append(Step(
-                kind='climb_step',
-                label=f'[BR Stack {sid}] Zero-overlap Dual-Chassis climb onto Level 2 (z=0.90 m)',
-                x=s * 1.25,
-                y=climb_y,
-                yaw=climb_yaw,
-                wall_x=l2_wall_x,
-                target_z=0.90,
-                carrying=True,
-            ))
+            if go_to_l2:
+                plan.append(Step(
+                    kind='holo_move',
+                    label=f'[BR Stack {sid}] Holonomic glide to L2 climb lane ({l2_stage_x:.2f}, {climb_y:.2f})',
+                    x0=wait_x,
+                    y0=sy,
+                    x=l2_stage_x,
+                    y=climb_y,
+                    yaw=climb_yaw,
+                    speed=v_carry,
+                    tol=0.035,
+                    yaw_tol=0.022,
+                    match_yaw=True,
+                    stop_at_end=True,
+                    carrying=True,
+                    block_type=btype,
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[BR Stack {sid}] Raise {"Sky Block" if is_sky else "stack"} clear of 300 mm L2 wall ({self.LIFT_CLIMB_L2:.2f} m)',
+                    lift=self.LIFT_CLIMB_L2,
+                    clamp_pos=clamp_cmd,
+                    wait_sec=0.22,
+                    carrying=True,
+                    block_type=btype,
+                ))
+                plan.append(Step(
+                    kind='climb_step',
+                    label=f'[BR Stack {sid}] Zero-overlap Dual-Chassis climb onto Level 2 (z=0.90 m)',
+                    x=s * 1.25,
+                    y=climb_y,
+                    yaw=climb_yaw,
+                    wall_x=l2_wall_x,
+                    target_z=0.90,
+                    carrying=True,
+                    block_type=btype,
+                ))
             plan.append(Step(
                 kind='holo_move',
                 label=f'[BR Stack {sid}] Holonomic glide across L2 to ({l2_approach_x:.2f}, {l2_approach_y:.2f})',
@@ -1283,49 +1392,65 @@ class AutoBuilder(Node):
                 match_yaw=True,
                 stop_at_end=True,
                 carrying=True,
+                block_type=btype,
             ))
-            plan.append(Step(
-                kind='detect_building_tile',
-                label=f'[BR Stack {sid}] Camera detect L2 green Building Spot tile',
-                spot_x=spot_x,
-                spot_y=spot_y,
-                target_z=0.90,
-                carrying=True,
-                stack_id=sid,
-            ))
+            if not is_sky:
+                plan.append(Step(
+                    kind='detect_building_tile',
+                    label=f'[BR Stack {sid}] Camera detect L2 green Building Spot tile',
+                    spot_x=spot_x,
+                    spot_y=spot_y,
+                    target_z=0.90,
+                    carrying=True,
+                    stack_id=sid,
+                    block_type=btype,
+                ))
+            else:
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[BR Stack {sid}] Raise Sky Block clear above L2 Earth tower ({lift_approach:.2f} m)',
+                    lift=lift_approach,
+                    clamp_pos=clamp_cmd,
+                    wait_sec=0.22,
+                    carrying=True,
+                    block_type=btype,
+                ))
             plan.append(Step(
                 kind='line',
-                label=f'[BR Stack {sid}] Position stack onto detected L2 Building Spot',
+                label=f'[BR Stack {sid}] Position {"Sky Block" if is_sky else "stack"} onto L2 Building Spot',
                 x0=l2_approach_x,
                 y0=l2_approach_y,
                 x=place_x,
                 y=place_y,
                 yaw=diag_yaw,
-                speed=min(0.60 * min(s_carry, 2.0), 1.15),
+                speed=min((0.48 if is_sky else 0.60) * min(s_carry, 2.0), 1.15),
                 tol=0.015,
                 yaw_tol=0.022,
                 match_yaw=True,
                 stop_at_end=True,
                 carrying=True,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='forks',
-                label=f'[BR Stack {sid}] Lower stack onto L2 Building Spot (z=0.90 m)',
-                lift=self.LIFT_PLACE,
-                clamp_pos=self.CLAMP_EARTH,
-                wait_sec=0.16,
+                label=f'[BR Stack {sid}] Lower {"Sky Block" if is_sky else "stack"} onto L2 {"Earth tower" if is_sky else "Building Spot"} (lift={lift_place:.3f} m)',
+                lift=lift_place,
+                clamp_pos=clamp_cmd,
+                wait_sec=0.18 if is_sky else 0.16,
                 carrying=True,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='forks',
                 label=f'[BR Stack {sid}] Release forks on L2 Building Spot',
-                lift=self.LIFT_PLACE,
+                lift=lift_place,
                 clamp_pos=self.CLAMP_OPEN,
-                wait_sec=0.12,
+                wait_sec=0.30 if is_sky else 0.12,
+                block_type=btype,
             ))
             plan.append(Step(
                 kind='line',
-                label=f'[BR Stack {sid}] Back clear of placed Level 2 stack',
+                label=f'[BR Stack {sid}] Back clear of placed Level 2 {"Sky Block" if is_sky else "stack"}',
                 x0=place_x,
                 y0=place_y,
                 x=place_x - math.cos(diag_yaw) * 0.36,
@@ -1335,9 +1460,25 @@ class AutoBuilder(Node):
                 tol=0.04,
                 stop_at_end=True,
                 reverse=True,
+                block_type=btype,
             ))
+            if is_sky:
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[BR Stack {sid}] Lower forks after clearing L2 tower',
+                    lift=self.LIFT_FLOOR,
+                    clamp_pos=self.CLAMP_OPEN,
+                    wait_sec=0.12,
+                    block_type=btype,
+                ))
 
-        plan.append(Step(kind='mark_placed', label=f'[BR Stack {sid}] Stack {sid} placed on Building Spot!'))
+        plan.append(Step(
+            kind='mark_placed',
+            label=f'[BR Stack {sid}] {"Sky Block" if is_sky else "Stack"} {sid} placed on Building Spot!',
+            spot_x=spot_x,
+            spot_y=spot_y,
+            block_type=btype,
+        ))
 
         self.steps = plan
         self.step_idx = 0
@@ -1346,9 +1487,13 @@ class AutoBuilder(Node):
         self._start_current_step()
 
     def _insert_grasp_retry(self, failed_step: Step) -> None:
-        """Back out, re-scan Transfer Area stack with LiDAR, and re-attempt dual-tier grasp."""
+        """Back out, re-scan Transfer Area target with LiDAR, and re-attempt grasp."""
         s = self.team_sign
         sid = failed_step.stack_id
+        btype = failed_step.block_type
+        is_sky = (btype == 'sky')
+        clamp_cmd = self.CLAMP_SKY if is_sky else self.CLAMP_EARTH
+        pickup_lift = self.LIFT_SKY_PICKUP if is_sky else self.LIFT_FLOOR
         wait_x = s * 2.26
         face_transfer_yaw = failed_step.yaw
         v_eng = min(0.42 * min(self.speed_scale, 2.0), 0.85)
@@ -1357,9 +1502,10 @@ class AutoBuilder(Node):
             Step(
                 kind='forks',
                 label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Open & lower forks to reset',
-                lift=self.LIFT_FLOOR,
+                lift=pickup_lift,
                 clamp_pos=self.CLAMP_OPEN,
                 wait_sec=0.16,
+                block_type=btype,
             ),
             Step(
                 kind='line',
@@ -1375,18 +1521,20 @@ class AutoBuilder(Node):
                 match_yaw=True,
                 stop_at_end=True,
                 reverse=True,
+                block_type=btype,
             ),
             Step(
                 kind='detect_transfer_stack',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-scan stack with LiDAR',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-scan {"Sky Block" if is_sky else "stack"} with LiDAR',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=face_transfer_yaw,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='holo_move',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-align on L1 with stack',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-align on L1 with {"Sky Block" if is_sky else "stack"}',
                 x0=wait_x,
                 y0=failed_step.y,
                 x=wait_x,
@@ -1397,10 +1545,11 @@ class AutoBuilder(Node):
                 yaw_tol=0.020,
                 match_yaw=True,
                 stop_at_end=True,
+                block_type=btype,
             ),
             Step(
                 kind='line',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-engage stacked blocks',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-engage {"Sky Block" if is_sky else "stacked blocks"}',
                 x0=wait_x,
                 y0=failed_step.y,
                 x=failed_step.x - s * self.GRIP_OFFSET,
@@ -1411,18 +1560,21 @@ class AutoBuilder(Node):
                 yaw_tol=0.020,
                 match_yaw=True,
                 stop_at_end=True,
+                block_type=btype,
+                use_tof_stop=True,
             ),
             Step(
                 kind='forks',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-clamp both stacked blocks',
-                lift=self.LIFT_FLOOR,
-                clamp_pos=self.CLAMP_EARTH,
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-clamp {"Sky Block" if is_sky else "both stacked blocks"}',
+                lift=pickup_lift,
+                clamp_pos=clamp_cmd,
                 wait_sec=0.22,
                 carrying=True,
+                block_type=btype,
             ),
             Step(
                 kind='verify_dual_grasp',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Verify BOTH blocks gripped (pre-lift)',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Verify grasp (pre-lift)',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=face_transfer_yaw,
@@ -1431,18 +1583,20 @@ class AutoBuilder(Node):
                 go_to_l2=failed_step.go_to_l2,
                 spot_x=failed_step.spot_x,
                 spot_y=failed_step.spot_y,
+                block_type=btype,
             ),
             Step(
                 kind='forks',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Lift stack to carry height ({self.LIFT_CARRY:.2f} m)',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Lift to carry height ({self.LIFT_CARRY:.2f} m)',
                 lift=self.LIFT_CARRY,
-                clamp_pos=self.CLAMP_EARTH,
+                clamp_pos=clamp_cmd,
                 wait_sec=0.15,
                 carrying=True,
+                block_type=btype,
             ),
             Step(
                 kind='verify_dual_grasp',
-                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-verify post-lift 2-block grasp',
+                label=f'[BR Stack {sid} RETRY {self.grasp_retries}] Re-verify post-lift grasp',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=face_transfer_yaw,
@@ -1451,6 +1605,7 @@ class AutoBuilder(Node):
                 go_to_l2=failed_step.go_to_l2,
                 spot_x=failed_step.spot_x,
                 spot_y=failed_step.spot_y,
+                block_type=btype,
             ),
         ]
         tail_idx = self.step_idx + 1
@@ -1511,13 +1666,13 @@ class AutoBuilder(Node):
             self.cmd_wx = self.cmd_wy = self.cmd_wz = 0.0
             self.cmd_awx = self.cmd_awy = self.cmd_awz = 0.0
             self._publish_cmd(0.0, 0.0, 0.0)
-            if self.stacks_placed >= self.num_stacks:
+            if self.stacks_placed >= self.num_stacks and self.sky_blocks_placed >= self.num_sky_blocks:
                 self.mission_done = True
                 elapsed_tot = self._now_sec() - (self.mission_start_time or self._now_sec())
                 self.get_logger().info(
-                    f'BUILDER MISSION COMPLETE! Placed {self.stacks_placed} stacked pairs '
-                    f'({self.stacks_placed * 2} Earth Blocks) in {elapsed_tot:.1f}s sim-time '
-                    f'[speed_scale={self.speed_scale:.2f}x] onto L1 & L2 Building Spots.'
+                    f'BUILDER MISSION COMPLETE! Placed {self.stacks_placed} Earth stacks '
+                    f'({self.stacks_placed * 2} Earth Blocks) and {self.sky_blocks_placed} Sky Block(s) '
+                    f'in {elapsed_tot:.1f}s sim-time [speed_scale={self.speed_scale:.2f}x] onto L1 & L2 Building Spots.'
                 )
             else:
                 self.waiting_for_stack = True
@@ -1577,7 +1732,8 @@ class AutoBuilder(Node):
                 f'DualToF=({self.lower_grip_range:.2f},{self.upper_grip_range:.2f})m'
             )
 
-        grasp_ok_now, grasp_info_now = self._verify_dual_block_grasp()
+        active_btype = self.steps[self.step_idx].block_type if (self.steps and self.step_idx < len(self.steps)) else 'earth'
+        grasp_ok_now, grasp_info_now = self._verify_dual_block_grasp(active_btype)
         gv_msg = Bool()
         gv_msg.data = grasp_ok_now
         self.grasp_verified_pub.publish(gv_msg)
@@ -1627,7 +1783,13 @@ class AutoBuilder(Node):
             return
 
         if step.kind == 'mark_placed':
-            self.stacks_placed += 1
+            if step.block_type == 'sky':
+                self.sky_blocks_placed += 1
+                key = (round(step.spot_x, 2), round(step.spot_y, 2))
+                if key in self.spot_towers:
+                    self.spot_towers[key]['sky_count'] += 1
+            else:
+                self.stacks_placed += 1
             self._advance()
             return
 
@@ -1635,7 +1797,8 @@ class AutoBuilder(Node):
             self._publish_smooth_cmd(0.0, 0.0, 0.0, False)
             if self.last_scan_time <= (self.step_start_time or now) and elapsed < 0.35:
                 return
-            det = self._detect_transfer_stack(step.x, step.y)
+            half_w = 0.100 if step.block_type == 'sky' else 0.175
+            det = self._detect_transfer_stack(step.x, step.y, half_width=half_w)
             if det is not None:
                 det_x, det_y = det
                 dx_mm = (det_x - step.x) * 1000.0
@@ -1650,7 +1813,7 @@ class AutoBuilder(Node):
                     s_k = self.steps[k]
                     if s_k.kind == 'holo_move' and ('strafe on L1' in s_k.label or 'Re-align on L1' in s_k.label):
                         s_k.y = det_y
-                    elif s_k.kind == 'line' and not s_k.reverse and ('Drive into' in s_k.label or 'Re-engage' in s_k.label):
+                    elif s_k.kind == 'line' and not s_k.reverse and s_k.use_tof_stop:
                         s_k.x = engage_x
                         s_k.y0 = det_y
                         s_k.y = det_y
@@ -1681,7 +1844,8 @@ class AutoBuilder(Node):
                     self.verify_ok_since = now
                 if (now - self.verify_ok_since) >= self.VERIFY_DWELL_SEC:
                     self.get_logger().info(
-                        f'[BR Grasp Verify] Stack {step.stack_id}: BOTH BLOCKS PROPERLY GRABBED ({grasp_info_now})'
+                        f'[BR Grasp Verify] Stack {step.stack_id}: '
+                        f'{"SKY BLOCK" if step.block_type == "sky" else "BOTH BLOCKS"} PROPERLY GRABBED ({grasp_info_now})'
                     )
                     self._advance()
                 return
@@ -1721,6 +1885,10 @@ class AutoBuilder(Node):
                     nxt.yaw = new_yaw
                     nxt.x = tile_x - math.cos(new_yaw) * self.GRIP_OFFSET
                     nxt.y = tile_y - math.sin(new_yaw) * self.GRIP_OFFSET
+                    spot_key = (round(step.spot_x, 2), round(step.spot_y, 2))
+                    if spot_key in self.spot_towers:
+                        self.spot_towers[spot_key]['x'] = tile_x
+                        self.spot_towers[spot_key]['y'] = tile_y
                     self.get_logger().info(
                         f'[BR Vision Tile Detect] Green Building Spot detected at ({tile_x:.3f}, {tile_y:.3f}) '
                         f'[nominal=({step.spot_x:.2f}, {step.spot_y:.2f}), delta={err_mm:.1f} mm] '
@@ -1801,13 +1969,14 @@ class AutoBuilder(Node):
                     f'forks=({self.actual_left_clamp:.3f},{self.actual_right_clamp:.3f})'
                 )
 
+            tof_thresh = 0.108 if step.block_type == 'sky' else 0.034
             tof_done = (
                 step.kind == 'line'
                 and not step.reverse
                 and not step.carrying
-                and ('Drive into stacked blocks' in step.label or 'Re-engage stacked blocks' in step.label)
+                and step.use_tof_stop
                 and self.has_lower_grip
-                and self.lower_grip_range <= 0.034
+                and self.lower_grip_range <= tof_thresh
                 and dist <= 0.14
             )
             if step.stop_at_end:
@@ -2010,7 +2179,8 @@ class AutoBuilder(Node):
                     and phase_elapsed >= 0.06
                 ):
                     self.target_camera_mast = self.CAM_MAST_DEPLOYED
-                    ok, detail = self._verify_dual_block_grasp()
+                    self.on_l2 = True
+                    ok, detail = self._verify_dual_block_grasp(step.block_type)
                     self.get_logger().info(
                         f'[BR Dual-Chassis] Level 2 climb complete! '
                         f'(x={self.x:.3f}, y={self.y:.3f}, z={self.z:.3f}m, '
