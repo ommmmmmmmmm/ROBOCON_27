@@ -96,6 +96,7 @@ class Step:
     carrying: bool = False
     precision_place: bool = False
     stack_id: int = 0
+    block_type: str = 'earth'
 
 
 class AutoEarthTransfer(Node):
@@ -110,8 +111,11 @@ class AutoEarthTransfer(Node):
     CLAMP_OPEN = 0.000        # fully open (414 mm inner pad-to-pad opening)
     CLAMP_APPROACH = 0.012    # 390 mm inner opening (20 mm/side margin) & 32 mm outer clearance from Row 1
     CLAMP_EARTH = 0.105       # unsaturated high-stiffness dual-tier grip (303 N < 360 N) with strong self-centering
+    CLAMP_SKY = 0.155         # unsaturated grip on 200 mm Sky Block (contact at 0.107 m -> ~173 N)
     LIFT_FLOOR = 0.000        # ground / Transfer Area floor pickup height
+    LIFT_SKY_PICKUP = -0.040  # centers lower fork (0.120 m) on 200 mm Sky Block COM (0.100 m)
     LIFT_PLACE = 0.028        # soft touchdown placement height (avoids cantilever jacking while clamped)
+    LIFT_SKY_PLACE = -0.012   # soft touchdown for Sky Block held at LIFT_SKY_PICKUP (-0.040 + 0.028)
     LIFT_CARRY = 0.175        # raised clear of floor & 9.73 deg ramp bottom transition
 
     CONTACT_MAX_AGE = 0.25    # pad contact expires if no fresh contact message within 250 ms
@@ -136,12 +140,14 @@ class AutoEarthTransfer(Node):
 
         self.declare_parameter('team', 'auto')
         self.declare_parameter('num_stacks', 2)
+        self.declare_parameter('num_sky_blocks', 1)
         self.declare_parameter('start_delay', 0.05)
         self.declare_parameter('wait_for_builder', True)
         self.declare_parameter('speed_scale', 2.5)
 
         self.team_param = str(self.get_parameter('team').value).lower()
         self.num_stacks = int(clamp(int(self.get_parameter('num_stacks').value), 1, 4))
+        self.num_sky_blocks = int(clamp(int(self.get_parameter('num_sky_blocks').value), 0, 2))
         self.start_delay = float(self.get_parameter('start_delay').value)
         self.wait_for_builder = bool(self.get_parameter('wait_for_builder').value)
         self.speed_scale = float(clamp(float(self.get_parameter('speed_scale').value), 0.5, 6.0))
@@ -436,7 +442,7 @@ class AutoEarthTransfer(Node):
         max_force = 0.0
         for c in msg.contacts:
             for col_name in (c.collision1.name, c.collision2.name):
-                if 'earth_block_' in col_name:
+                if 'earth_block_' in col_name or 'sky_block_' in col_name:
                     blocks.add(col_name.split('::', 1)[0])
             for w in c.wrenches:
                 f1 = math.sqrt(
@@ -554,11 +560,14 @@ class AutoEarthTransfer(Node):
         clamp_msg.data = float(self.target_clamp)
         self.clamp_pub.publish(clamp_msg)
 
-    def _detect_storage_stack(self, expected_x: float, expected_y: float) -> tuple[float, float] | None:
-        """Use TR's 360-deg 2D LiDAR to refine the exact center of the target Earth Block stack."""
+    def _detect_storage_stack(
+        self, expected_x: float, expected_y: float, half_width: float = 0.175, approach_sign: float | None = None
+    ) -> tuple[float, float] | None:
+        """Use TR's 360-deg 2D LiDAR to refine the exact center of the target block/stack."""
         if not self.has_scan or self.latest_scan is None:
             return None
 
+        dir_sign = self.team_sign if approach_sign is None else approach_sign
         scan = self.latest_scan
         cy = math.cos(self.yaw)
         sy = math.sin(self.yaw)
@@ -573,8 +582,8 @@ class AutoEarthTransfer(Node):
             ly = r * math.sin(ang)
             wx = self.x + lx * cy - ly * sy
             wy = self.y + lx * sy + ly * cy
-            expected_face_x = expected_x - self.team_sign * 0.175
-            if abs(wx - expected_face_x) <= 0.08 and abs(wy - expected_y) <= 0.185:
+            expected_face_x = expected_x - dir_sign * half_width
+            if abs(wx - expected_face_x) <= 0.08 and abs(wy - expected_y) <= (half_width + 0.015):
                 pts_x.append(wx)
                 pts_y.append(wy)
 
@@ -584,7 +593,7 @@ class AutoEarthTransfer(Node):
         pts_x.sort()
         pts_y.sort()
         face_x = pts_x[len(pts_x) // 2]
-        center_x = face_x + self.team_sign * 0.175
+        center_x = face_x + dir_sign * half_width
         center_y = 0.5 * (pts_y[0] + pts_y[-1])
 
         det_x = clamp(center_x, expected_x - 0.020, expected_x + 0.020)
@@ -597,8 +606,8 @@ class AutoEarthTransfer(Node):
             return blocks
         return set()
 
-    def _check_grasp_telemetry(self) -> tuple[bool, str]:
-        """Prove BOTH distinct Earth Blocks are physically gripped (4-pad contacts + fork width + ToFs)."""
+    def _check_grasp_telemetry(self, block_type: str = 'earth') -> tuple[bool, str]:
+        """Prove target block(s) are physically gripped (pad contacts + fork width + ToFs)."""
         now = self._now_sec()
         if not (self.has_joints and self.has_lower_grip and self.has_upper_grip):
             return False, (
@@ -608,6 +617,21 @@ class AutoEarthTransfer(Node):
 
         ll = self._active_pad_blocks('left_lower', now)
         rl = self._active_pad_blocks('right_lower', now)
+        low_avg = 0.5 * (self.actual_left_clamp + self.actual_right_clamp)
+        low_diff = abs(self.actual_left_clamp - self.actual_right_clamp)
+
+        if block_type == 'sky':
+            sky_pinched = sorted(b for b in (ll & rl) if 'sky_block_' in b)
+            width_ok = (0.085 <= low_avg <= 0.132) and (low_diff <= 0.042)
+            ok = bool(sky_pinched) and width_ok
+            blk_str = sky_pinched[0] if sky_pinched else f'NONE(LL={sorted(ll)},RL={sorted(rl)})'
+            info = (
+                f'sky=({blk_str}), '
+                f'lower_tof={self.lower_grip_range:.3f}m, '
+                f'clamp=L({self.actual_left_clamp:.3f},{self.actual_right_clamp:.3f})'
+            )
+            return ok, info
+
         lu = self._active_pad_blocks('left_upper', now)
         ru = self._active_pad_blocks('right_upper', now)
 
@@ -623,8 +647,6 @@ class AutoEarthTransfer(Node):
             if distinct_pair is not None:
                 break
 
-        low_avg = 0.5 * (self.actual_left_clamp + self.actual_right_clamp)
-        low_diff = abs(self.actual_left_clamp - self.actual_right_clamp)
         up_avg = 0.5 * (self.actual_left_upper_clamp + self.actual_right_upper_clamp)
         up_diff = abs(self.actual_left_upper_clamp - self.actual_right_upper_clamp)
         width_ok = (
@@ -941,6 +963,183 @@ class AutoEarthTransfer(Node):
             ))
             cur_x, cur_y = drop_x, self.NORTH_LANE_Y
 
+            # Deliver Sky Block 1 right after Stack 1 (so BR on L1 can crown Tower 1 immediately),
+            # and any remaining Sky Blocks after the final Earth Stack.
+            sky_to_deliver: list[int] = []
+            if i == 0 and self.num_sky_blocks >= 1:
+                sky_to_deliver.append(1)
+            if i == self.num_stacks - 1 and self.num_sky_blocks >= 2:
+                sky_to_deliver.extend(range(2, self.num_sky_blocks + 1))
+
+            for sky_idx in sky_to_deliver:
+                sky_sid = 100 + sky_idx
+                sky_x = s * 0.40
+                sky_y = -4.10 if sky_idx == 1 else -4.50
+                sky_yaw = 0.0 if s < 0.0 else math.pi
+                sky_stage_x = s * 1.05
+                sky_engage_x = sky_x + s * self.GRIP_OFFSET
+                sky_drop_x, sky_drop_y = (ramp_x, self.TRANSFER_DROP_Y) if self.wait_for_builder else (s * 3.73, -1.04 if sky_idx == 1 else -1.04 - 0.30 * (sky_idx - 1))
+                sky_place_y = sky_drop_y + self.GRIP_OFFSET
+
+                # Return via outer corridor (x = s * 5.08) to Ground Shared Area (0, -4.30)
+                plan.append(Step(
+                    kind='path_seg',
+                    label=f'[Sky {sky_idx}] Glide along North lane to outer corridor',
+                    x0=cur_x, y0=cur_y, x=corridor_x, y=self.NORTH_LANE_Y, yaw=-math.pi / 2.0,
+                    speed=v_stage, corner_speed=v_corner, tol=0.14, yaw_tol=0.12, match_yaw=True, stop_at_end=False,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='path_seg',
+                    label=f'[Sky {sky_idx}] Glide South along outer corridor to Ground Shared Area lane',
+                    x0=corridor_x, y0=self.NORTH_LANE_Y, x=corridor_x, y=sky_y, yaw=sky_yaw,
+                    speed=v_corr, corner_speed=v_corner, tol=0.14, yaw_tol=0.06, match_yaw=True, stop_at_end=False,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='holo_move',
+                    label=f'[Sky {sky_idx}] Strafe to Ground Shared Area staging ({sky_stage_x:.2f}, {sky_y:.2f})',
+                    x0=corridor_x, y0=sky_y, x=sky_stage_x, y=sky_y, yaw=sky_yaw,
+                    speed=v_stage, tol=0.025, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Open & lower forks for 200 mm Sky Block pickup',
+                    lift=self.LIFT_SKY_PICKUP, clamp_pos=self.CLAMP_OPEN, wait_sec=0.08,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='lidar_refine_pickup',
+                    label=f'[Sky {sky_idx}] LiDAR verify & refine Sky Block center',
+                    x=sky_x, y=sky_y, yaw=sky_yaw, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Drive into Sky Block at ({sky_x:.2f}, {sky_y:.2f})',
+                    x0=sky_stage_x, y0=sky_y, x=sky_engage_x, y=sky_y, yaw=sky_yaw,
+                    speed=v_engage, tol=0.016, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Clamp 200 mm Sky Block',
+                    lift=self.LIFT_SKY_PICKUP, clamp_pos=self.CLAMP_SKY, wait_sec=0.18,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='verify_tr_grasp',
+                    label=f'[Sky {sky_idx}] Verify Sky Block physically pinched (pre-lift)',
+                    x=sky_x, y=sky_y, yaw=sky_yaw,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Lift Sky Block to carry height ({self.LIFT_CARRY:.2f} m)',
+                    lift=self.LIFT_CARRY, clamp_pos=self.CLAMP_SKY, wait_sec=0.15,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='verify_tr_grasp',
+                    label=f'[Sky {sky_idx}] Post-lift Sky Block grasp check',
+                    x=sky_x, y=sky_y, yaw=sky_yaw,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Back Sky Block clear of Ground Shared Area',
+                    x0=sky_engage_x, y0=sky_y, x=sky_stage_x, y=sky_y, yaw=sky_yaw,
+                    speed=min(0.85 * s_carry, 2.0), corner_speed=v_corner,
+                    tol=0.06, yaw_tol=0.04, match_yaw=True, stop_at_end=False,
+                    reverse=True, carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='path_seg',
+                    label=f'[Sky {sky_idx}] Glide West to outer corridor carrying Sky Block',
+                    x0=sky_stage_x, y0=sky_y, x=corridor_x, y=sky_y, yaw=sky_yaw,
+                    speed=v_carry, corner_speed=v_corner, tol=0.14, yaw_tol=0.10, match_yaw=True, stop_at_end=False,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='path_seg',
+                    label=f'[Sky {sky_idx}] Glide North along outer corridor to North lane',
+                    x0=corridor_x, y0=sky_y, x=corridor_x, y=self.NORTH_LANE_Y, yaw=math.pi / 2.0,
+                    speed=v_carry, corner_speed=v_corner, tol=0.14, yaw_tol=0.10, match_yaw=True, stop_at_end=False,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='path_seg',
+                    label=f'[Sky {sky_idx}] Holonomic glide to Ramp entry x={sky_drop_x:.2f}',
+                    x0=corridor_x, y0=self.NORTH_LANE_Y, x=sky_drop_x, y=3.30, yaw=ramp_yaw,
+                    speed=v_carry, tol=0.05, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                if self.wait_for_builder:
+                    plan.append(Step(
+                        kind='wait_ramp_clear',
+                        label=f'[Sky {sky_idx}] Confirm Ramp & Transfer Area clear of Builder Robot',
+                        carrying=True, stack_id=sky_sid, block_type='sky',
+                    ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Climb hardcoded Ramp onto Transfer Area ({sky_drop_x:.2f}, {sky_drop_y:.2f})',
+                    x0=sky_drop_x, y0=3.30, x=sky_drop_x, y=sky_place_y, yaw=ramp_yaw,
+                    speed=v_carry, tol=0.018, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
+                    reverse=False, carrying=True, precision_place=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Lower Sky Block squarely onto Transfer Area',
+                    lift=self.LIFT_SKY_PLACE, clamp_pos=self.CLAMP_SKY, wait_sec=0.16,
+                    carrying=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Release forks cleanly from Sky Block',
+                    lift=self.LIFT_SKY_PLACE, clamp_pos=self.CLAMP_OPEN, wait_sec=0.16,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='record_placement',
+                    label=f'[Sky {sky_idx}] Record actual Transfer Area Sky Block coordinates',
+                    x=sky_drop_x, y=sky_drop_y, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Back clear of placed Sky Block',
+                    x0=sky_drop_x, y0=sky_place_y, x=sky_drop_x, y=sky_place_y + 0.36, yaw=ramp_yaw,
+                    speed=min(0.55 * min(s_empty, 2.0), 1.10), tol=0.04, yaw_tol=0.04, match_yaw=True, stop_at_end=True,
+                    reverse=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='forks',
+                    label=f'[Sky {sky_idx}] Raise forks clear of ramp slope',
+                    lift=self.LIFT_CARRY, clamp_pos=self.CLAMP_OPEN, wait_sec=0.12,
+                    stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Clear Transfer Area onto upper Ramp',
+                    x0=sky_drop_x, y0=sky_place_y + 0.36, x=sky_drop_x, y=0.35, yaw=ramp_yaw,
+                    speed=v_ramp_dn, corner_speed=v_ramp_dn * 0.85,
+                    tol=0.10, yaw_tol=0.05, match_yaw=True, stop_at_end=False,
+                    reverse=True, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='notify_stack',
+                    label=f'[Sky {sky_idx}] Signal Builder Robot immediately that Sky Block {sky_idx} is ready',
+                    x=sky_drop_x, y=sky_drop_y, stack_id=sky_sid, block_type='sky',
+                ))
+                plan.append(Step(
+                    kind='line',
+                    label=f'[Sky {sky_idx}] Reverse down hardcoded Ramp to North lane',
+                    x0=sky_drop_x, y0=0.35, x=sky_drop_x, y=self.NORTH_LANE_Y, yaw=ramp_yaw,
+                    speed=v_ramp_dn, corner_speed=v_corner,
+                    tol=0.14, yaw_tol=0.08, match_yaw=False, stop_at_end=False,
+                    reverse=True, stack_id=sky_sid, block_type='sky',
+                ))
+                cur_x, cur_y = sky_drop_x, self.NORTH_LANE_Y
+
         self._publish_reference_path(ref_waypoints)
         self.steps = plan
         self.step_idx = 0
@@ -953,10 +1152,15 @@ class AutoEarthTransfer(Node):
         self._start_current_step()
 
     def _insert_tr_grasp_retry(self, failed_step: Step) -> None:
-        """Back out, re-scan Storage stack with LiDAR, and re-attempt 2-block grasp."""
+        """Back out, re-scan target with LiDAR, and re-attempt grasp."""
         s = self.team_sign
         sid = failed_step.stack_id
-        stage_x = s * self.STORAGE_STAGE_X_ABS
+        btype = failed_step.block_type
+        is_sky = (btype == 'sky')
+        stage_x = s * 1.05 if is_sky else s * self.STORAGE_STAGE_X_ABS
+        engage_x = failed_step.x + s * self.GRIP_OFFSET if is_sky else failed_step.x - s * self.GRIP_OFFSET
+        clamp_cmd = self.CLAMP_SKY if is_sky else self.CLAMP_EARTH
+        pickup_lift = self.LIFT_SKY_PICKUP if is_sky else self.LIFT_FLOOR
         pick_yaw = failed_step.yaw
         v_eng = min(0.42 * min(self.speed_scale, 2.0), 0.85)
 
@@ -964,15 +1168,16 @@ class AutoEarthTransfer(Node):
             Step(
                 kind='forks',
                 label=f'[Stack {sid} RETRY {self.grasp_retries}] Open & lower forks to reset',
-                lift=self.LIFT_FLOOR,
+                lift=pickup_lift,
                 clamp_pos=self.CLAMP_OPEN,
                 wait_sec=0.16,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='line',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Back out of Storage to re-scan',
-                x0=failed_step.x - s * self.GRIP_OFFSET,
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Back out to re-scan',
+                x0=engage_x,
                 y0=failed_step.y,
                 x=stage_x,
                 y=failed_step.y,
@@ -984,21 +1189,23 @@ class AutoEarthTransfer(Node):
                 stop_at_end=True,
                 reverse=True,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='lidar_refine_pickup',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-scan Storage stack with LiDAR',
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-scan target with LiDAR',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=pick_yaw,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='line',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-engage 2-block stack',
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-engage {"Sky Block" if is_sky else "2-block stack"}',
                 x0=stage_x,
                 y0=failed_step.y,
-                x=failed_step.x - s * self.GRIP_OFFSET,
+                x=engage_x,
                 y=failed_step.y,
                 yaw=pick_yaw,
                 speed=v_eng,
@@ -1008,42 +1215,47 @@ class AutoEarthTransfer(Node):
                 stop_at_end=True,
                 reverse=False,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='forks',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-clamp both stacked Earth Blocks',
-                lift=self.LIFT_FLOOR,
-                clamp_pos=self.CLAMP_EARTH,
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-clamp {"Sky Block" if is_sky else "both stacked Earth Blocks"}',
+                lift=pickup_lift,
+                clamp_pos=clamp_cmd,
                 wait_sec=0.20,
                 carrying=True,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='verify_tr_grasp',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Verify BOTH blocks gripped (pre-lift)',
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Verify grasp (pre-lift)',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=pick_yaw,
                 carrying=True,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='forks',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Lift 2-block stack to carry height',
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Lift to carry height',
                 lift=self.LIFT_CARRY,
-                clamp_pos=self.CLAMP_EARTH,
+                clamp_pos=clamp_cmd,
                 wait_sec=0.16,
                 carrying=True,
                 stack_id=sid,
+                block_type=btype,
             ),
             Step(
                 kind='verify_tr_grasp',
-                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-verify post-lift 2-block grasp',
+                label=f'[Stack {sid} RETRY {self.grasp_retries}] Re-verify post-lift grasp',
                 x=failed_step.x,
                 y=failed_step.y,
                 yaw=pick_yaw,
                 carrying=True,
                 stack_id=sid,
+                block_type=btype,
             ),
         ]
         tail_idx = self.step_idx + 1
@@ -1098,9 +1310,12 @@ class AutoEarthTransfer(Node):
             self.cmd_awx = self.cmd_awy = self.cmd_awz = 0.0
             self._publish_cmd(0.0, 0.0, 0.0)
             elapsed_tot = self._now_sec() - (self.mission_start_time or self._now_sec())
+            earth_cnt = sum(1 for d in self.delivered_stacks if d.get('type', 'earth') == 'earth')
+            sky_cnt = sum(1 for d in self.delivered_stacks if d.get('type') == 'sky')
             self.get_logger().info(
-                f'MISSION COMPLETE! Delivered {len(self.delivered_stacks)}/{self.num_stacks} stacked pairs '
-                f'({len(self.delivered_stacks) * 2} Earth Blocks) in {elapsed_tot:.1f}s sim-time '
+                f'MISSION COMPLETE! Delivered {earth_cnt}/{self.num_stacks} Earth stack(s) '
+                f'({earth_cnt * 2} Earth Blocks) and {sky_cnt}/{self.num_sky_blocks} Sky Block(s) '
+                f'in {elapsed_tot:.1f}s sim-time '
                 f'[speed_scale={self.speed_scale:.2f}x, LiDAR wall fixes={self.lidar_wall_corrections}, '
                 f'max_CTE={self.max_cte_mm:.1f} mm].'
             )
@@ -1144,7 +1359,7 @@ class AutoEarthTransfer(Node):
 
         self.tr_clear_of_transfer = (self.y > 0.20)
 
-        grasp_ok_now, grasp_info_now = self._check_grasp_telemetry()
+        grasp_ok_now, grasp_info_now = self._check_grasp_telemetry(step.block_type)
         gv_msg = Bool()
         gv_msg.data = grasp_ok_now
         self.grasp_verified_pub.publish(gv_msg)
@@ -1157,7 +1372,7 @@ class AutoEarthTransfer(Node):
                 elif (now - self.grasp_lost_since) >= 0.15:
                     self.grasp_drop_warned = True
                     self.get_logger().warn(
-                        f'[TR Grasp Monitor] LOST 2-BLOCK CONTACT during "{step.label}": {grasp_info_now}'
+                        f'[TR Grasp Monitor] LOST BLOCK CONTACT during "{step.label}": {grasp_info_now}'
                     )
             else:
                 self.grasp_lost_since = None
@@ -1183,10 +1398,13 @@ class AutoEarthTransfer(Node):
             # Wait briefly for a fresh stationary LiDAR scan captured after approach settled
             if self.last_scan_time <= (self.step_start_time or now) and elapsed < 0.35:
                 return
-            det = self._detect_storage_stack(step.x, step.y)
+            is_sky = (step.block_type == 'sky')
+            half_w = 0.100 if is_sky else 0.175
+            app_sign = -self.team_sign if is_sky else self.team_sign
+            det = self._detect_storage_stack(step.x, step.y, half_width=half_w, approach_sign=app_sign)
             if det is not None:
                 det_x, det_y = det
-                engage_x = det_x - self.team_sign * self.GRIP_OFFSET
+                engage_x = det_x - app_sign * self.GRIP_OFFSET
                 for k in range(self.step_idx + 1, min(len(self.steps), self.step_idx + 6)):
                     sk = self.steps[k]
                     if sk.kind == 'line' and not sk.reverse and ('Drive into' in sk.label or 'Re-engage' in sk.label):
@@ -1256,6 +1474,7 @@ class AutoEarthTransfer(Node):
             px, py = self.last_placed_xy if self.last_placed_xy is not None else (step.x, step.y)
             self.delivered_stacks.append({
                 'id': step.stack_id,
+                'type': step.block_type,
                 'x': round(px, 4),
                 'y': round(py, 4),
             })
@@ -1337,14 +1556,15 @@ class AutoEarthTransfer(Node):
             desired_step_yaw = math.pi / 2.0 if (abs(px) > 4.45 and 'North lane' in step.label) else step.yaw
             yaw_err = wrap_angle(desired_step_yaw - pyaw) if step.match_yaw else 0.0
 
-            # Early-stop ToF proximity trigger when seating 2-block stack in Storage
+            # Early-stop ToF proximity trigger when seating block(s)
+            tof_thresh = 0.098 if step.block_type == 'sky' else 0.034
             tof_done = (
                 step.kind == 'line'
                 and not step.reverse
                 and not step.carrying
-                and ('Drive into 2-block stack' in step.label or 'Re-engage 2-block stack' in step.label)
+                and ('Drive into' in step.label or 'Re-engage' in step.label)
                 and self.has_lower_grip
-                and self.lower_grip_range <= 0.034
+                and self.lower_grip_range <= tof_thresh
                 and dist <= 0.14
             )
             if step.stop_at_end:
