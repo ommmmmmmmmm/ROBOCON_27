@@ -58,7 +58,7 @@ def generate_launch_description():
     num_sky_blocks_arg = DeclareLaunchArgument(
         'num_sky_blocks',
         default_value='1',
-        description='Number of Sky Blocks to place on top of Earth Block towers (0-2).',
+        description='Number of Sky Blocks to place on top of Earth Block towers (0-1).',
     )
     team_arg = DeclareLaunchArgument(
         'team',

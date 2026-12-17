@@ -97,6 +97,7 @@ class Step:
     precision_place: bool = False
     stack_id: int = 0
     block_type: str = 'earth'
+    use_tof_stop: bool = False
 
 
 class AutoEarthTransfer(Node):
@@ -147,7 +148,12 @@ class AutoEarthTransfer(Node):
 
         self.team_param = str(self.get_parameter('team').value).lower()
         self.num_stacks = int(clamp(int(self.get_parameter('num_stacks').value), 1, 4))
-        self.num_sky_blocks = int(clamp(int(self.get_parameter('num_sky_blocks').value), 0, 2))
+        raw_sky_blocks = int(self.get_parameter('num_sky_blocks').value)
+        if raw_sky_blocks > 1:
+            self.get_logger().warn(
+                f'num_sky_blocks={raw_sky_blocks} requested, capping to 1 until L2->L1 descent is supported.'
+            )
+        self.num_sky_blocks = min(int(clamp(raw_sky_blocks, 0, 1)), self.num_stacks)
         self.start_delay = float(self.get_parameter('start_delay').value)
         self.wait_for_builder = bool(self.get_parameter('wait_for_builder').value)
         self.speed_scale = float(clamp(float(self.get_parameter('speed_scale').value), 0.5, 6.0))
@@ -803,7 +809,7 @@ class AutoEarthTransfer(Node):
                 label=f'[Stack {stack_num}] Drive into 2-block stack at x={block_x:.2f}',
                 x0=cur_x, y0=cur_y, x=engage_x, y=block_y, yaw=pick_yaw,
                 speed=v_engage, tol=0.018, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
-                reverse=False, stack_id=stack_num,
+                reverse=False, stack_id=stack_num, use_tof_stop=True,
             ))
             cur_x, cur_y = engage_x, block_y
 
@@ -978,7 +984,12 @@ class AutoEarthTransfer(Node):
                 sky_yaw = 0.0 if s < 0.0 else math.pi
                 sky_stage_x = s * 1.05
                 sky_engage_x = sky_x + s * self.GRIP_OFFSET
-                sky_drop_x, sky_drop_y = (ramp_x, self.TRANSFER_DROP_Y) if self.wait_for_builder else (s * 3.73, -1.04 if sky_idx == 1 else -1.04 - 0.30 * (sky_idx - 1))
+                if self.wait_for_builder:
+                    sky_drop_x, sky_drop_y = ramp_x, self.TRANSFER_DROP_Y
+                elif self.num_stacks <= 3:
+                    sky_drop_x, sky_drop_y = drop_spots[self.num_stacks]
+                else:
+                    sky_drop_x, sky_drop_y = s * 3.52, -1.26
                 sky_place_y = sky_drop_y + self.GRIP_OFFSET
 
                 # Return via outer corridor (x = s * 5.08) to Ground Shared Area (0, -4.30)
@@ -1019,7 +1030,7 @@ class AutoEarthTransfer(Node):
                     label=f'[Sky {sky_idx}] Drive into Sky Block at ({sky_x:.2f}, {sky_y:.2f})',
                     x0=sky_stage_x, y0=sky_y, x=sky_engage_x, y=sky_y, yaw=sky_yaw,
                     speed=v_engage, tol=0.016, yaw_tol=0.025, match_yaw=True, stop_at_end=True,
-                    stack_id=sky_sid, block_type='sky',
+                    stack_id=sky_sid, block_type='sky', use_tof_stop=True,
                 ))
                 plan.append(Step(
                     kind='forks',
@@ -1216,6 +1227,7 @@ class AutoEarthTransfer(Node):
                 reverse=False,
                 stack_id=sid,
                 block_type=btype,
+                use_tof_stop=True,
             ),
             Step(
                 kind='forks',
@@ -1407,7 +1419,7 @@ class AutoEarthTransfer(Node):
                 engage_x = det_x - app_sign * self.GRIP_OFFSET
                 for k in range(self.step_idx + 1, min(len(self.steps), self.step_idx + 6)):
                     sk = self.steps[k]
-                    if sk.kind == 'line' and not sk.reverse and ('Drive into' in sk.label or 'Re-engage' in sk.label):
+                    if sk.kind == 'line' and not sk.reverse and sk.use_tof_stop:
                         sk.x = engage_x
                         sk.y = det_y
                     elif sk.kind == 'verify_tr_grasp':
@@ -1562,7 +1574,7 @@ class AutoEarthTransfer(Node):
                 step.kind == 'line'
                 and not step.reverse
                 and not step.carrying
-                and ('Drive into' in step.label or 'Re-engage' in step.label)
+                and step.use_tof_stop
                 and self.has_lower_grip
                 and self.lower_grip_range <= tof_thresh
                 and dist <= 0.14

@@ -117,6 +117,7 @@ class Step:
     spot_x: float = 0.0
     spot_y: float = 0.0
     block_type: str = 'earth'
+    use_tof_stop: bool = False
 
 
 class AutoBuilder(Node):
@@ -176,7 +177,12 @@ class AutoBuilder(Node):
 
         self.team_param = str(self.get_parameter('team').value).lower()
         self.num_stacks = int(clamp(int(self.get_parameter('num_stacks').value), 1, 4))
-        self.num_sky_blocks = int(clamp(int(self.get_parameter('num_sky_blocks').value), 0, 2))
+        raw_sky_blocks = int(self.get_parameter('num_sky_blocks').value)
+        if raw_sky_blocks > 1:
+            self.get_logger().warn(
+                f'num_sky_blocks={raw_sky_blocks} requested, capping to 1 until L2->L1 descent is supported.'
+            )
+        self.num_sky_blocks = min(int(clamp(raw_sky_blocks, 0, 1)), self.num_stacks)
         self.start_delay = float(self.get_parameter('start_delay').value)
         self.speed_scale = float(clamp(float(self.get_parameter('speed_scale').value), 0.5, 6.0))
 
@@ -1118,6 +1124,7 @@ class AutoBuilder(Node):
             match_yaw=True,
             stop_at_end=True,
             block_type=btype,
+            use_tof_stop=True,
         ))
         plan.append(Step(
             kind='forks',
@@ -1554,6 +1561,7 @@ class AutoBuilder(Node):
                 match_yaw=True,
                 stop_at_end=True,
                 block_type=btype,
+                use_tof_stop=True,
             ),
             Step(
                 kind='forks',
@@ -1805,7 +1813,7 @@ class AutoBuilder(Node):
                     s_k = self.steps[k]
                     if s_k.kind == 'holo_move' and ('strafe on L1' in s_k.label or 'Re-align on L1' in s_k.label):
                         s_k.y = det_y
-                    elif s_k.kind == 'line' and not s_k.reverse and ('Drive into' in s_k.label or 'Re-engage' in s_k.label):
+                    elif s_k.kind == 'line' and not s_k.reverse and s_k.use_tof_stop:
                         s_k.x = engage_x
                         s_k.y0 = det_y
                         s_k.y = det_y
@@ -1966,7 +1974,7 @@ class AutoBuilder(Node):
                 step.kind == 'line'
                 and not step.reverse
                 and not step.carrying
-                and ('Drive into' in step.label or 'Re-engage' in step.label)
+                and step.use_tof_stop
                 and self.has_lower_grip
                 and self.lower_grip_range <= tof_thresh
                 and dist <= 0.14
